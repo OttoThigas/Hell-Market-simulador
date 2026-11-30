@@ -1,20 +1,36 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.control.*?>
 <VBox spacing="10" xmlns="http://javafx.com/javafx/13" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="com.mycompany.hell.market.simulador.Controller.EstoqueController">
-    <Label text="Estoque e cadastro de produtos"/>
-    <ListView fx:id="listaProdutos" prefHeight="260" onMouseClicked="#selecionar"/>
-    <Label text="Nome"/><TextField fx:id="nome"/>
-    <Label text="Categoria"/><TextField fx:id="categoria"/>
-    <Label text="Preço"/><TextField fx:id="preco"/>
-    <Label text="Quantidade em estoque"/><TextField fx:id="quantidade"/>
+    <padding><Insets top="20" right="30" bottom="20" left="30"/></padding>
+    <Label text="Estoque do mercado" styleClass="titulo"/>
+    <Label fx:id="saldo" text="" styleClass="saldo"/>
+    <ListView fx:id="listaProdutos" prefHeight="210" onMouseClicked="#selecionar"/>
+    <HBox spacing="10" alignment="CENTER_LEFT">
+        <Label text="Quantidade a comprar:"/>
+        <TextField fx:id="qtdCompra" text="1" prefWidth="70"/>
+        <Button text="Comprar produto selecionado" onAction="#comprar"/>
+    </HBox>
+    <Label fx:id="mensagem" styleClass="mensagem" wrapText="true"/>
+    <Label text="Editor de produtos (para a equipe de desenvolvimento)" styleClass="subtitulo"/>
+    <GridPane hgap="10" vgap="6">
+        <Label text="Nome" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
+        <TextField fx:id="nome" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+        <Label text="Categoria" GridPane.columnIndex="2" GridPane.rowIndex="0"/>
+        <TextField fx:id="categoria" GridPane.columnIndex="3" GridPane.rowIndex="0"/>
+        <Label text="Preço" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
+        <TextField fx:id="preco" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+        <Label text="Estoque" GridPane.columnIndex="2" GridPane.rowIndex="1"/>
+        <TextField fx:id="quantidade" GridPane.columnIndex="3" GridPane.rowIndex="1"/>
+    </GridPane>
     <HBox spacing="10">
         <Button text="Cadastrar" onAction="#inserir"/>
         <Button text="Atualizar selecionado" onAction="#atualizar"/>
         <Button text="Excluir selecionado" onAction="#excluir"/>
+        <Button text="Voltar" onAction="#voltar"/>
     </HBox>
-    <Label fx:id="mensagem"/>
-    <Button text="Voltar" onAction="#voltar"/>
 </VBox>

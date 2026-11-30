@@ -1,16 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.control.*?>
 <VBox spacing="12" xmlns="http://javafx.com/javafx/13" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="com.mycompany.hell.market.simulador.Controller.ContratoController">
-    
-    <Label text="Contratos disponíveis"/>
-    
+    <padding><Insets top="24" right="30" bottom="24" left="30"/></padding>
+    <Label text="Contratos disponíveis" styleClass="titulo"/>
+    <Label fx:id="saldo" text="" styleClass="saldo"/>
     <ListView fx:id="listaContratos" prefHeight="330"/>
-    
-    <Label fx:id="mensagem" text="Selecione um contrato para visualizar."/>
-    
-    <Button text="Marcar contrato como concluído" onAction="#concluir"/>
-    
+    <Label fx:id="mensagem" text="Selecione um contrato." styleClass="mensagem" wrapText="true"/>
+    <Button text="Aceitar e entregar contrato" onAction="#entregar"/>
     <Button text="Voltar" onAction="#voltar"/>
 </VBox>

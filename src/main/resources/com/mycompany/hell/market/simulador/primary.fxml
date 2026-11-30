@@ -1,13 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.Button?>
-<?import javafx.geometry.Insets?>
 
-<VBox alignment="CENTER" spacing="20.0" xmlns="http://javafx.com/javafx/8.0.171" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.mycompany.hell.market.simulador.Controller.PrimaryController">
-   <Label text="HELL MARKET SIMULATOR"/>
-    <Button text="Jogar" onAction="#jogar"/>
-    <Button text="Como Jogar" onAction="#comoJogar"/>
-    <Button text="Sair" onAction="#sair"/>
-</VBox>
+<StackPane fx:id="raiz" xmlns="http://javafx.com/javafx/13" xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="com.mycompany.hell.market.simulador.Controller.PrimaryController">
+    <ImageView fx:id="fundo" managed="false"/>
+    <VBox alignment="CENTER" spacing="16.0">
+        <ImageView fx:id="logo"/>
+        <Label fx:id="titulo" text="HELL MARKET SIMULATOR" styleClass="titulo"/>
+        <Button fx:id="btnJogar" text="Jogar" onAction="#jogar"/>
+        <Button fx:id="btnComoJogar" text="Como Jogar" onAction="#comoJogar"/>
+        <Button fx:id="btnSair" text="Sair" onAction="#sair"/>
+    </VBox>
+</StackPane>

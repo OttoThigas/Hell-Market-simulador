@@ -1,10 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.control.*?>
 <VBox spacing="12" xmlns="http://javafx.com/javafx/13" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="com.mycompany.hell.market.simulador.Controller.UpgradesController">
-    <Label text="Melhorias do mercado"/>
+    <padding><Insets top="24" right="30" bottom="24" left="30"/></padding>
+    <Label text="Melhorias do mercado" styleClass="titulo"/>
+    <Label fx:id="saldo" text="" styleClass="saldo"/>
     <ListView fx:id="lista" prefHeight="300"/>
-    <Label fx:id="mensagem"/>
+    <Label fx:id="mensagem" styleClass="mensagem" wrapText="true"/>
+    <Button text="Comprar upgrade selecionado" onAction="#comprar"/>
     <Button text="Voltar" onAction="#voltar"/>
 </VBox>

@@ -1,0 +1,68 @@
+/* Tema Hell Market: preto avermelhado, laranja de lava */
+.root {
+    -fx-background-color: linear-gradient(to bottom, #1a070c, #0d0306);
+    -fx-font-family: "Georgia";
+    -fx-font-size: 14px;
+}
+.label { -fx-text-fill: #f0d9b5; }
+.titulo {
+    -fx-font-size: 34px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #ff7a1a;
+    -fx-effect: dropshadow(gaussian, #ff3b00, 14, 0.4, 0, 0);
+}
+.subtitulo { -fx-font-size: 18px; -fx-text-fill: #ffb347; -fx-font-weight: bold; }
+.saldo { -fx-text-fill: #ffd27a; -fx-font-weight: bold; }
+.mensagem { -fx-text-fill: #ff9a8a; }
+
+.button {
+    -fx-background-color: linear-gradient(#5a1a1a, #2a0a0a);
+    -fx-text-fill: #ffb347;
+    -fx-font-weight: bold;
+    -fx-border-color: #8b1a1a;
+    -fx-border-width: 2;
+    -fx-background-radius: 4;
+    -fx-border-radius: 4;
+    -fx-padding: 8 18 8 18;
+    -fx-cursor: hand;
+}
+.button:hover {
+    -fx-background-color: linear-gradient(#7a2222, #3a0e0e);
+    -fx-text-fill: #ffd27a;
+    -fx-effect: dropshadow(gaussian, #ff3b00, 10, 0.3, 0, 0);
+}
+.button:pressed { -fx-background-color: #1a0505; }
+
+/* Botões que usam arte (PNG): sem moldura nenhuma */
+.button.botao-imagem,
+.button.botao-imagem:hover,
+.button.botao-imagem:pressed,
+.button.botao-imagem:focused {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-border-color: transparent;
+    -fx-padding: 0;
+    -fx-effect: null;
+    -fx-focus-color: transparent;
+    -fx-faint-focus-color: transparent;
+}
+
+.text-field {
+    -fx-background-color: #240a10;
+    -fx-text-fill: #ffd27a;
+    -fx-prompt-text-fill: #7a4a3a;
+    -fx-border-color: #6b1717;
+    -fx-border-radius: 3;
+    -fx-background-radius: 3;
+}
+
+.list-view {
+    -fx-background-color: #1c080d;
+    -fx-border-color: #6b1717;
+    -fx-border-width: 2;
+}
+.list-cell { -fx-background-color: transparent; -fx-text-fill: #f0d9b5; -fx-padding: 8; }
+.list-cell:odd { -fx-background-color: #240b11; }
+.list-cell:filled:hover { -fx-background-color: #3a1218; }
+.list-cell:filled:selected { -fx-background-color: #7a2222; -fx-text-fill: #ffe0a0; }
+.list-view .scroll-bar { -fx-background-color: #1c080d; }

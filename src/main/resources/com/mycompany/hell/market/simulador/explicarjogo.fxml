@@ -1,18 +1,22 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.Button?>
 <BorderPane xmlns="http://javafx.com/javafx/13" xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="com.mycompany.hell.market.simulador.Controller.ComoJogarController">
-    <top><Label text="Como Jogar"/></top>
+    <padding><Insets top="30" right="50" bottom="30" left="50"/></padding>
+    <top><Label text="Como Jogar" styleClass="titulo"/></top>
     <center><VBox spacing="12">
-        <Label text="1. Cadastre seu jogador e inicie uma jornada."/>
-        <Label text="2. Escolha um contrato oferecido pelos demônios."/>
-        <Label text="3. Separe os produtos solicitados e administre seu estoque."/>
-        <Label text="4. Use o dinheiro recebido para repor produtos e evoluir o mercado."/>
-        <Label text="5. Cuidado para não ficar sem dinheiro: a falência encerra a jornada."/>
-        <Label text="6. Prepare-se para o contrato final de Lúcifer."/>
+        <padding><Insets top="20"/></padding>
+        <Label text="1. Cadastre seu jogador e inicie uma jornada (você começa com R$ 500 e 2 de cada produto)."/>
+        <Label text="2. Escolha UM contrato oferecido pelos demônios: o pedido é parecido, mas a recompensa muda."/>
+        <Label text="3. Entregue os produtos pedidos. Se faltar estoque, compre na tela de Estoque."/>
+        <Label text="4. Cada contrato paga dinheiro (e às vezes lucro permanente) e cobra R$ 20 de aluguel."/>
+        <Label text="5. Gaste no Upgrades para ganhar mais lucro em todo contrato."/>
+        <Label text="6. Se o dinheiro ficar negativo, ou você não puder mais comprar nem entregar nada, você fali."/>
+        <Label text="7. Ao fim dos contratos, Lúcifer exige o contrato final. Esteja preparado!"/>
     </VBox></center>
     <bottom><Button text="Voltar ao menu" onAction="#voltar"/></bottom>
 </BorderPane>

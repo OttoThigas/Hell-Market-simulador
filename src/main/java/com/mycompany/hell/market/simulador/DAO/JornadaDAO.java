@@ -5,6 +5,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 
 /**
  *
@@ -21,6 +22,15 @@ public class JornadaDAO {
         String sql="UPDATE partidas SET status=?, data_fim=CURRENT_TIMESTAMP WHERE id=?";
         try(Connection c=Conexao.conectar(); PreparedStatement s=c.prepareStatement(sql)){
             s.setString(1,status);s.setInt(2,partidaId);s.executeUpdate();
+        }
+    }
+
+    /** Deixa o mundo como no começo: contratos abertos, upgrades à venda e 2 unidades de cada produto. */
+    public void reiniciarMundo() throws SQLException {
+        try(Connection c=Conexao.conectar(); Statement s=c.createStatement()){
+            s.executeUpdate("UPDATE contratos SET concluido=false WHERE produto_id IS NOT NULL");
+            s.executeUpdate("UPDATE upgrades SET comprado=false");
+            s.executeUpdate("INSERT INTO estoque(produto_id,quantidade) SELECT id,2 FROM produtos ON CONFLICT (produto_id) DO UPDATE SET quantidade=2");
         }
     }
 }
