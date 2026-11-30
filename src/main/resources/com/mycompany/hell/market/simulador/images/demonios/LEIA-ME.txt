@@ -1,0 +1,9 @@
+Artes dos demonios (aparecem na tela de atendimento, tamanho ideal ~270x330).
+Nome do arquivo = nome do demonio em minusculo, sem acento, PNG:
+
+  mamon.png        asmodeu.png      belzebu.png     belial.png
+  baal.png         astaroth.png     leviata.png     behemoth.png
+  lilith.png       azazel.png       abaddon.png     mefistofeles.png
+  lucifer.png
+
+Se o arquivo nao existir, a tela mostra a inicial do demonio no lugar.

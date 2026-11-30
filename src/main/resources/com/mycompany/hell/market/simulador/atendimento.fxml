@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.control.*?>
+<BorderPane xmlns="http://javafx.com/javafx/13" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.mycompany.hell.market.simulador.Controller.AtendimentoController">
+    <padding><Insets top="16" right="24" bottom="16" left="24"/></padding>
+    <top>
+        <VBox spacing="8">
+            <HBox spacing="20" alignment="CENTER_LEFT">
+                <Label fx:id="demonioNome" styleClass="titulo"/>
+                <Label fx:id="dificuldade" styleClass="aviso"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Label fx:id="saldo" styleClass="saldo"/>
+            </HBox>
+            <HBox spacing="10" alignment="CENTER_LEFT">
+                <Label text="Paciência do demônio:"/>
+                <ProgressBar fx:id="paciencia" prefWidth="420" progress="1.0"/>
+                <Label fx:id="tempo" styleClass="saldo"/>
+            </HBox>
+        </VBox>
+    </top>
+    <left>
+        <StackPane styleClass="retrato" prefWidth="280" prefHeight="340" minWidth="280" minHeight="340" maxHeight="340">
+            <Label fx:id="inicial" styleClass="retrato-inicial"/>
+            <ImageView fx:id="arte" fitWidth="270" fitHeight="330" preserveRatio="true"/>
+        </StackPane>
+    </left>
+    <center>
+        <VBox spacing="12">
+            <padding><Insets left="22"/></padding>
+            <Label fx:id="fala" styleClass="fala" wrapText="true"/>
+            <Label fx:id="pagamento" styleClass="saldo" wrapText="true"/>
+            <Label text="O que o demônio quer:" styleClass="subtitulo"/>
+            <VBox fx:id="itensBox" spacing="8"/>
+            <Label fx:id="mensagem" styleClass="mensagem" wrapText="true"/>
+        </VBox>
+    </center>
+    <bottom>
+        <HBox spacing="14" alignment="CENTER">
+            <padding><Insets top="14"/></padding>
+            <Button fx:id="btnEntregar" text="Entregar pedido" onAction="#entregar"/>
+            <Button text="Dispensar demônio (multa R$ 25)" onAction="#desistir"/>
+        </HBox>
+    </bottom>
+</BorderPane>

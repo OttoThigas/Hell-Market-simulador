@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.control.*?>
+<BorderPane xmlns="http://javafx.com/javafx/13" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.mycompany.hell.market.simulador.Controller.MercadoController">
+    <padding><Insets top="16" right="24" bottom="16" left="24"/></padding>
+    <top>
+        <VBox spacing="6">
+            <HBox spacing="24" alignment="CENTER_LEFT">
+                <Label fx:id="nomeJogador" styleClass="titulo-menor"/>
+                <Label fx:id="dinheiro" styleClass="saldo"/>
+                <Label fx:id="bonus" styleClass="saldo"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Button text="Sair para o menu" onAction="#menu"/>
+            </HBox>
+            <Label fx:id="nivel" styleClass="aviso" wrapText="true"/>
+            <Label fx:id="mensagem" styleClass="mensagem" wrapText="true"/>
+        </VBox>
+    </top>
+    <center>
+        <TabPane tabClosingPolicy="UNAVAILABLE">
+            <Tab text="Contratos">
+                <content>
+                    <VBox spacing="10">
+                        <padding><Insets top="12"/></padding>
+                        <Label fx:id="infoContratos" wrapText="true"/>
+                        <ListView fx:id="listaContratos" VBox.vgrow="ALWAYS"/>
+                        <Button text="Aceitar contrato e atender o demônio" onAction="#aceitarContrato"/>
+                    </VBox>
+                </content>
+            </Tab>
+            <Tab text="Comprar Produtos">
+                <content>
+                    <VBox spacing="10">
+                        <padding><Insets top="12"/></padding>
+                        <Label text="Produtos vão direto para o estoque. O preço é por unidade."/>
+                        <ListView fx:id="listaLoja" VBox.vgrow="ALWAYS"/>
+                        <HBox spacing="10" alignment="CENTER_LEFT">
+                            <Label text="Quantidade:"/>
+                            <TextField fx:id="qtdCompra" text="1" prefWidth="70"/>
+                            <Button text="Comprar produto selecionado" onAction="#comprarProduto"/>
+                        </HBox>
+                    </VBox>
+                </content>
+            </Tab>
+            <Tab text="Estoque">
+                <content>
+                    <VBox spacing="10">
+                        <padding><Insets top="12"/></padding>
+                        <Label text="O que você tem nas prateleiras (quantidade / capacidade):"/>
+                        <ListView fx:id="listaEstoque" VBox.vgrow="ALWAYS"/>
+                    </VBox>
+                </content>
+            </Tab>
+            <Tab text="Upgrades">
+                <content>
+                    <VBox spacing="10">
+                        <padding><Insets top="12"/></padding>
+                        <Label text="Melhorias permanentes. Mercado forte = Lúcifer mais perto (e mais chances de vencê-lo)."/>
+                        <ListView fx:id="listaUpgrades" VBox.vgrow="ALWAYS"/>
+                        <Button text="Comprar upgrade selecionado" onAction="#comprarUpgrade"/>
+                    </VBox>
+                </content>
+            </Tab>
+        </TabPane>
+    </center>
+</BorderPane>

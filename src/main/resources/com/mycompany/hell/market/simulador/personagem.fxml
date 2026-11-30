@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.control.*?>
+<VBox alignment="CENTER" spacing="14" xmlns="http://javafx.com/javafx/13" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.mycompany.hell.market.simulador.Controller.PersonagemController">
+    <padding><Insets top="30" right="80" bottom="30" left="80"/></padding>
+    <fx:define><ToggleGroup fx:id="classe"/></fx:define>
+
+    <Label text="Crie seu Mercador" styleClass="titulo"/>
+    <Label text="Você acaba de abrir um mercado no Inferno. Quem é você?" styleClass="subtitulo"/>
+
+    <Label text="Nome do mercador:"/>
+    <TextField fx:id="nomeJogador" promptText="Digite seu nome" maxWidth="360"/>
+
+    <Label text="Especialização (começa com +2 de cada produto da categoria):" styleClass="subtitulo"/>
+    <VBox spacing="10" alignment="CENTER_LEFT" maxWidth="620" styleClass="painel">
+        <padding><Insets top="14" right="18" bottom="14" left="18"/></padding>
+        <RadioButton fx:id="rbArmeiro" text="Armeiro Infernal  -  tridentes, chicotes, escudos, machados..." toggleGroup="$classe" selected="true"/>
+        <RadioButton fx:id="rbRitualista" text="Ritualista Sombrio  -  velas, cruzes, lágrimas, altares..." toggleGroup="$classe"/>
+        <RadioButton fx:id="rbAlquimista" text="Alquimista de Pactos  -  poções, especiarias e pactos..." toggleGroup="$classe"/>
+    </VBox>
+
+    <Label text="Você começa com R$ 500 e 1 unidade de cada produto." styleClass="saldo"/>
+    <Label fx:id="mensagem" styleClass="mensagem" wrapText="true"/>
+    <HBox spacing="12" alignment="CENTER">
+        <Button text="Abrir o mercado" onAction="#iniciar"/>
+        <Button text="Voltar" onAction="#voltar"/>
+    </HBox>
+</VBox>

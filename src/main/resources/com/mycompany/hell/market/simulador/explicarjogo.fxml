@@ -10,13 +10,13 @@
     <top><Label text="Como Jogar" styleClass="titulo"/></top>
     <center><VBox spacing="12">
         <padding><Insets top="20"/></padding>
-        <Label text="1. Cadastre seu jogador e inicie uma jornada (você começa com R$ 500 e 2 de cada produto)."/>
-        <Label text="2. Escolha UM contrato oferecido pelos demônios: o pedido é parecido, mas a recompensa muda."/>
-        <Label text="3. Entregue os produtos pedidos. Se faltar estoque, compre na tela de Estoque."/>
-        <Label text="4. Cada contrato paga dinheiro (e às vezes lucro permanente) e cobra R$ 20 de aluguel."/>
-        <Label text="5. Gaste no Upgrades para ganhar mais lucro em todo contrato."/>
-        <Label text="6. Se o dinheiro ficar negativo, ou você não puder mais comprar nem entregar nada, você fali."/>
-        <Label text="7. Ao fim dos contratos, Lúcifer exige o contrato final. Esteja preparado!"/>
+        <Label wrapText="true" text="1. Crie seu mercador. Você começa com R$ 500 e 1 unidade de cada produto."/>
+        <Label wrapText="true" text="2. No mercado, escolha UM contrato na aba Contratos. Os contratos do mesmo nível pedem o mesmo, mas pagam de formas diferentes (mais dinheiro agora ou lucro permanente)."/>
+        <Label wrapText="true" text="3. Ao aceitar, o demônio aparece e diz o que quer. Você tem pouco tempo: confira o estoque e compre o que faltar ali mesmo."/>
+        <Label wrapText="true" text="4. Entregue o pedido para receber o pagamento. Cada contrato cobra R$ 20 de aluguel. Se o demônio perder a paciência ou você o dispensar, paga multa."/>
+        <Label wrapText="true" text="5. Gaste em Upgrades para ganhar mais lucro, mais paciência dos demônios e prateleiras maiores."/>
+        <Label wrapText="true" text="6. Com upgrades e contratos suficientes, Lúcifer aparece com o contrato final. Não dá para recusar: tenha tudo no estoque!"/>
+        <Label wrapText="true" text="7. Se o dinheiro ficar negativo, ou você não puder mais comprar nem entregar nada, o mercado vai à falência."/>
     </VBox></center>
     <bottom><Button text="Voltar ao menu" onAction="#voltar"/></bottom>
 </BorderPane>

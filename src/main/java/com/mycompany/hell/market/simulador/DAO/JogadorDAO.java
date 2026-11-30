@@ -17,6 +17,16 @@ public class JogadorDAO {
             stmt.setString(1,jogador.getNome()); stmt.setDouble(2,jogador.getDinheiro()); stmt.executeUpdate();
         }
     }
+    /** Insere e devolve o id criado. */
+    public int inserirRetornandoId(Jogador jogador) throws SQLException {
+        String sql = "INSERT INTO jogadores (nome, dinheiro) VALUES (?, ?) RETURNING id";
+        try (Connection con=Conexao.conectar(); PreparedStatement stmt=con.prepareStatement(sql)) {
+            stmt.setString(1,jogador.getNome()); stmt.setDouble(2,jogador.getDinheiro());
+            ResultSet rs=stmt.executeQuery();
+            if(rs.next()) return rs.getInt(1);
+        }
+        return 0;
+    }
     public Jogador buscarPorId(int id) throws SQLException {
         String sql="SELECT * FROM jogadores WHERE id=?";
         try(Connection con=Conexao.conectar(); PreparedStatement stmt=con.prepareStatement(sql)){

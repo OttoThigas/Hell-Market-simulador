@@ -6,14 +6,62 @@
 }
 .label { -fx-text-fill: #f0d9b5; }
 .titulo {
-    -fx-font-size: 34px;
+    -fx-font-size: 32px;
     -fx-font-weight: bold;
     -fx-text-fill: #ff7a1a;
     -fx-effect: dropshadow(gaussian, #ff3b00, 14, 0.4, 0, 0);
 }
-.subtitulo { -fx-font-size: 18px; -fx-text-fill: #ffb347; -fx-font-weight: bold; }
+.titulo-menor { -fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #ff9a3a; }
+.titulo-grande {
+    -fx-font-size: 52px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #ff7a1a;
+}
+.titulo-grande.vitoria { -fx-text-fill: #ffd27a; -fx-effect: dropshadow(gaussian, #ffae00, 20, 0.5, 0, 0); }
+.titulo-grande.derrota { -fx-text-fill: #e02020; -fx-effect: dropshadow(gaussian, #ff0000, 20, 0.5, 0, 0); }
+.subtitulo { -fx-font-size: 16px; -fx-text-fill: #ffb347; -fx-font-weight: bold; }
 .saldo { -fx-text-fill: #ffd27a; -fx-font-weight: bold; }
 .mensagem { -fx-text-fill: #ff9a8a; }
+.aviso { -fx-text-fill: #ffb347; }
+.alerta { -fx-text-fill: #ff4a3a; -fx-font-weight: bold; -fx-font-size: 16px; }
+
+.painel {
+    -fx-background-color: #1c080d;
+    -fx-border-color: #6b1717;
+    -fx-border-width: 2;
+    -fx-background-radius: 4;
+    -fx-border-radius: 4;
+}
+
+/* Balão de fala do demônio */
+.fala {
+    -fx-background-color: #f0d9b5;
+    -fx-text-fill: #2a0a0a;
+    -fx-padding: 12 16 12 16;
+    -fx-background-radius: 10;
+    -fx-font-size: 15px;
+    -fx-font-style: italic;
+}
+
+/* Retrato do demônio (placeholder até a arte chegar) */
+.retrato {
+    -fx-background-color: radial-gradient(center 50% 40%, radius 80%, #5a1010, #1a0508);
+    -fx-border-color: #8b1a1a;
+    -fx-border-width: 3;
+}
+.retrato-inicial { -fx-font-size: 130px; -fx-font-weight: bold; -fx-text-fill: #ff7a1a; -fx-opacity: 0.55; }
+
+/* Linhas de item pedido */
+.linha-item {
+    -fx-background-color: #1c080d;
+    -fx-border-color: #4a1212;
+    -fx-padding: 8 12 8 12;
+    -fx-background-radius: 4;
+    -fx-border-radius: 4;
+}
+.item-nome { -fx-font-weight: bold; -fx-text-fill: #ffd27a; }
+.item-ok { -fx-text-fill: #7fe08a; }
+.item-falta { -fx-text-fill: #ff7a6a; }
 
 .button {
     -fx-background-color: linear-gradient(#5a1a1a, #2a0a0a);
@@ -32,6 +80,7 @@
     -fx-effect: dropshadow(gaussian, #ff3b00, 10, 0.3, 0, 0);
 }
 .button:pressed { -fx-background-color: #1a0505; }
+.button:disabled { -fx-opacity: 0.4; -fx-effect: null; }
 
 /* Botões que usam arte (PNG): sem moldura nenhuma */
 .button.botao-imagem,
@@ -56,13 +105,31 @@
     -fx-background-radius: 3;
 }
 
+.radio-button { -fx-text-fill: #f0d9b5; }
+.radio-button .radio { -fx-background-color: #6b1717; }
+.radio-button:selected .dot { -fx-background-color: #ffb347; }
+
 .list-view {
     -fx-background-color: #1c080d;
     -fx-border-color: #6b1717;
     -fx-border-width: 2;
 }
-.list-cell { -fx-background-color: transparent; -fx-text-fill: #f0d9b5; -fx-padding: 8; }
+.list-cell { -fx-background-color: transparent; -fx-text-fill: #f0d9b5; -fx-padding: 9; }
 .list-cell:odd { -fx-background-color: #240b11; }
 .list-cell:filled:hover { -fx-background-color: #3a1218; }
 .list-cell:filled:selected { -fx-background-color: #7a2222; -fx-text-fill: #ffe0a0; }
 .list-view .scroll-bar { -fx-background-color: #1c080d; }
+
+/* Abas do mercado */
+.tab-pane > .tab-header-area > .tab-header-background { -fx-background-color: #0d0306; }
+.tab-pane { -fx-tab-min-height: 36; }
+.tab { -fx-background-color: #2a0a0a; -fx-border-color: #6b1717; }
+.tab:selected { -fx-background-color: #7a2222; }
+.tab .tab-label { -fx-text-fill: #f0d9b5; -fx-font-weight: bold; }
+.tab:selected .tab-label { -fx-text-fill: #ffd27a; }
+.tab-pane > .tab-content-area { -fx-background-color: transparent; }
+
+/* Barra de paciência */
+.progress-bar > .track { -fx-background-color: #2a0a0a; -fx-border-color: #6b1717; }
+.progress-bar > .bar { -fx-background-color: linear-gradient(#ff9a3a, #c0500a); -fx-background-insets: 0; -fx-padding: 6; }
+.progress-bar.perigo > .bar { -fx-background-color: linear-gradient(#ff4a3a, #a00a0a); }

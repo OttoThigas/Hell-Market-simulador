@@ -22,7 +22,7 @@ public class ProdutoDAO {
     }
     public List<Produto> listar() throws SQLException {
         List<Produto> lista=new ArrayList<>();
-        String sql="SELECT p.id,p.nome,p.categoria,p.preco,COALESCE(e.quantidade,0) quantidade FROM produtos p LEFT JOIN estoque e ON e.produto_id=p.id ORDER BY p.nome";
+        String sql="SELECT p.id,p.nome,p.categoria,p.preco,COALESCE(e.quantidade,0) quantidade FROM produtos p LEFT JOIN estoque e ON e.produto_id=p.id ORDER BY p.categoria,p.nome";
         try(Connection c=Conexao.conectar(); PreparedStatement s=c.prepareStatement(sql); ResultSet r=s.executeQuery()){
             while(r.next()) lista.add(new Produto(r.getInt("id"),r.getString("nome"),r.getString("categoria"),r.getDouble("preco"),r.getInt("quantidade")));
         } return lista;
@@ -42,6 +42,13 @@ public class ProdutoDAO {
         String sql="INSERT INTO estoque(produto_id,quantidade) VALUES(?,?) ON CONFLICT(produto_id) DO UPDATE SET quantidade=EXCLUDED.quantidade";
         try(Connection c=Conexao.conectar(); PreparedStatement s=c.prepareStatement(sql)){
             s.setInt(1,produtoId); s.setInt(2,quantidade); s.executeUpdate();
+        }
+    }
+    /** Soma (ou subtrai) unidades no estoque. */
+    public void adicionarEstoque(int produtoId, int delta) throws SQLException {
+        String sql="INSERT INTO estoque(produto_id,quantidade) VALUES(?,?) ON CONFLICT(produto_id) DO UPDATE SET quantidade=estoque.quantidade+EXCLUDED.quantidade";
+        try(Connection c=Conexao.conectar(); PreparedStatement s=c.prepareStatement(sql)){
+            s.setInt(1,produtoId); s.setInt(2,delta); s.executeUpdate();
         }
     }
 }

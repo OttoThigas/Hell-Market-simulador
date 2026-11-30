@@ -25,12 +25,20 @@ public class JornadaDAO {
         }
     }
 
-    /** Deixa o mundo como no começo: contratos abertos, upgrades à venda e 2 unidades de cada produto. */
+    /** Deixa o mundo como no começo: contratos abertos, upgrades à venda e 1 unidade de cada produto. */
     public void reiniciarMundo() throws SQLException {
         try(Connection c=Conexao.conectar(); Statement s=c.createStatement()){
-            s.executeUpdate("UPDATE contratos SET concluido=false WHERE produto_id IS NOT NULL");
+            s.executeUpdate("UPDATE contratos SET concluido=false WHERE grupo IS NOT NULL");
             s.executeUpdate("UPDATE upgrades SET comprado=false");
-            s.executeUpdate("INSERT INTO estoque(produto_id,quantidade) SELECT id,2 FROM produtos ON CONFLICT (produto_id) DO UPDATE SET quantidade=2");
+            s.executeUpdate("INSERT INTO estoque(produto_id,quantidade) SELECT id,1 FROM produtos ON CONFLICT (produto_id) DO UPDATE SET quantidade=1");
+        }
+    }
+
+    /** Bônus da especialização do personagem: +2 unidades de cada produto da categoria. */
+    public void bonusInicial(String categoria) throws SQLException {
+        String sql="UPDATE estoque SET quantidade=quantidade+2 WHERE produto_id IN (SELECT id FROM produtos WHERE categoria=?)";
+        try(Connection c=Conexao.conectar(); PreparedStatement s=c.prepareStatement(sql)){
+            s.setString(1,categoria); s.executeUpdate();
         }
     }
 }

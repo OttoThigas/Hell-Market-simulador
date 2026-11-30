@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.control.*?>
+<VBox alignment="CENTER" spacing="20" xmlns="http://javafx.com/javafx/13" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.mycompany.hell.market.simulador.Controller.FimController">
+    <padding><Insets top="40" right="80" bottom="40" left="80"/></padding>
+    <Label fx:id="titulo" styleClass="titulo-grande"/>
+    <Label fx:id="texto" wrapText="true" maxWidth="700" styleClass="fala"/>
+    <Label fx:id="estatisticas" styleClass="saldo" wrapText="true"/>
+    <HBox spacing="14" alignment="CENTER">
+        <Button text="Jogar de novo" onAction="#jogarDeNovo"/>
+        <Button text="Menu principal" onAction="#menu"/>
+    </HBox>
+</VBox>

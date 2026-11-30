@@ -1,5 +1,8 @@
 package com.mycompany.hell.market.simulador.Model;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  *
  * @author aluno
@@ -11,30 +14,21 @@ public class contrato {
     private double recompensa;
     private String dificuldade;
     private boolean concluido;
-    // Novos campos para o jogo funcionar
-    private int produtoId;
-    private String produtoNome;
-    private int quantidade;
-    private double bonusRecompensa;
-    private int grupo;
+    private double bonusRecompensa; // % de lucro permanente que o contrato dá
+    private int grupo;              // contratos do mesmo grupo = mesmo nível (escolhe um)
+    private List<ItemContrato> itens = new ArrayList<>();
 
-    public contrato(int id, String demonio, String descricao, double recompensa, String dificuldade, boolean concluido) {
-        this(id, demonio, descricao, recompensa, dificuldade, concluido, 0, null, 1, 0, 0);
-    }
-
-    public contrato(int id, String demonio, String descricao, double recompensa, String dificuldade, boolean concluido,
-                    int produtoId, String produtoNome, int quantidade, double bonusRecompensa, int grupo) {
+    public contrato(int id, String demonio, String descricao, double recompensa, String dificuldade,
+                    boolean concluido, double bonusRecompensa, int grupo, List<ItemContrato> itens) {
         this.id = id;
         this.demonio = demonio;
         this.descricao = descricao;
         this.recompensa = recompensa;
         this.dificuldade = dificuldade;
         this.concluido = concluido;
-        this.produtoId = produtoId;
-        this.produtoNome = produtoNome;
-        this.quantidade = quantidade;
         this.bonusRecompensa = bonusRecompensa;
         this.grupo = grupo;
+        if (itens != null) this.itens = itens;
     }
 
     public int getId() { return id; }
@@ -43,16 +37,25 @@ public class contrato {
     public double getRecompensa() { return recompensa; }
     public String getDificuldade() { return dificuldade; }
     public boolean isConcluido() { return concluido; }
-    public int getProdutoId() { return produtoId; }
-    public String getProdutoNome() { return produtoNome; }
-    public int getQuantidade() { return quantidade; }
     public double getBonusRecompensa() { return bonusRecompensa; }
     public int getGrupo() { return grupo; }
+    public List<ItemContrato> getItens() { return itens; }
 
     /** Lúcifer é o chefe final. */
     public boolean isChefe() {
         String d = demonio == null ? "" : demonio.toLowerCase();
         return d.contains("lucifer") || d.contains("lúcifer");
+    }
+
+    /** Ex.: "2x Tridente de Ferro Infernal, 1x Água do Mal" */
+    public String resumoItens() {
+        if (itens.isEmpty()) return "nada";
+        StringBuilder sb = new StringBuilder();
+        for (ItemContrato it : itens) {
+            if (sb.length() > 0) sb.append(", ");
+            sb.append(it.getQuantidade()).append("x ").append(it.getProdutoNome());
+        }
+        return sb.toString();
     }
 
     @Override

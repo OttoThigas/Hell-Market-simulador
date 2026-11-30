@@ -1,4 +1,5 @@
 package com.mycompany.hell.market.simulador.DAO;
+import com.mycompany.hell.market.simulador.Model.ItemContrato;
 import com.mycompany.hell.market.simulador.Model.contrato;
 import com.mycompany.hell.market.simulador.Util.Conexao;
 import java.sql.Connection;
@@ -6,41 +7,41 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  *
  * @author aluno
  */
 public class ContratoDAO {
+
+    /** Contratos ainda não concluídos, já com a lista de produtos que cada um pede. */
     public List<contrato> listarDisponiveis() throws SQLException {
         List<contrato> lista=new ArrayList<>();
-        String sql="SELECT c.*, p.nome AS produto_nome FROM contratos c LEFT JOIN produtos p ON p.id=c.produto_id WHERE c.concluido=false ORDER BY c.id";
-        try(Connection c=Conexao.conectar(); PreparedStatement s=c.prepareStatement(sql); ResultSet r=s.executeQuery()){
-            while(r.next()) lista.add(new contrato(
-                r.getInt("id"),r.getString("demonio"),r.getString("descricao"),r.getDouble("recompensa"),
-                r.getString("dificuldade"),r.getBoolean("concluido"),
-                r.getInt("produto_id"),r.getString("produto_nome"),Math.max(1,r.getInt("quantidade")),
-                r.getDouble("bonus_recompensa"),r.getInt("grupo")));
-        } return lista;
-    }
-    public void inserir(String demonio,String descricao,double recompensa,String dificuldade) throws SQLException {
-        String sql="INSERT INTO contratos(demonio,descricao,recompensa,dificuldade) VALUES(?,?,?,?)";
-        try(Connection c=Conexao.conectar(); PreparedStatement s=c.prepareStatement(sql)){
-            s.setString(1,demonio);s.setString(2,descricao);s.setDouble(3,recompensa);s.setString(4,dificuldade);s.executeUpdate();
+        Map<Integer,List<ItemContrato>> itens=new HashMap<>();
+        try(Connection c=Conexao.conectar()){
+            String sqlItens="SELECT ci.contrato_id, ci.produto_id, ci.quantidade, p.nome, p.preco FROM contrato_itens ci JOIN produtos p ON p.id=ci.produto_id ORDER BY ci.id";
+            try(PreparedStatement s=c.prepareStatement(sqlItens); ResultSet r=s.executeQuery()){
+                while(r.next()){
+                    itens.computeIfAbsent(r.getInt("contrato_id"),k->new ArrayList<>())
+                         .add(new ItemContrato(r.getInt("produto_id"),r.getString("nome"),r.getInt("quantidade"),r.getDouble("preco")));
+                }
+            }
+            try(PreparedStatement s=c.prepareStatement("SELECT * FROM contratos WHERE concluido=false ORDER BY id"); ResultSet r=s.executeQuery()){
+                while(r.next()){
+                    int id=r.getInt("id");
+                    List<ItemContrato> its=itens.get(id);
+                    if(its==null) its=new ArrayList<>();
+                    lista.add(new contrato(id,r.getString("demonio"),r.getString("descricao"),r.getDouble("recompensa"),
+                        r.getString("dificuldade"),r.getBoolean("concluido"),r.getDouble("bonus_recompensa"),r.getInt("grupo"),its));
+                }
+            }
         }
+        return lista;
     }
-    public void atualizar(int id,String demonio,String descricao,double recompensa,String dificuldade) throws SQLException {
-        String sql="UPDATE contratos SET demonio=?,descricao=?,recompensa=?,dificuldade=? WHERE id=?";
-        try(Connection c=Conexao.conectar(); PreparedStatement s=c.prepareStatement(sql)){
-            s.setString(1,demonio);s.setString(2,descricao);s.setDouble(3,recompensa);s.setString(4,dificuldade);s.setInt(5,id);s.executeUpdate();
-        }
-    }
-    public void excluir(int id) throws SQLException {
-        try(Connection c=Conexao.conectar(); PreparedStatement s=c.prepareStatement("DELETE FROM contratos WHERE id=?")){
-            s.setInt(1,id);s.executeUpdate();
-        }
-    }
+
     public void concluir(int contratoId) throws SQLException {
         try(Connection c=Conexao.conectar(); PreparedStatement s=c.prepareStatement("UPDATE contratos SET concluido=true WHERE id=?")){
             s.setInt(1,contratoId);s.executeUpdate();
@@ -48,17 +49,17 @@ public class ContratoDAO {
     }
 
     /**
-     * Entrega o contrato: tira os produtos do estoque e marca como concluído
+     * Entrega o contrato: tira TODOS os produtos pedidos do estoque e marca o contrato como concluído
      * (junto com os outros contratos do mesmo grupo, já que o jogador escolheu só um).
-     * Retorna false se não tiver estoque suficiente.
+     * Retorna false se faltar algum produto no estoque (nada é alterado nesse caso).
      */
     public boolean entregar(contrato ct) throws SQLException {
         try(Connection c=Conexao.conectar()){
             c.setAutoCommit(false);
             try{
-                if(ct.getProdutoId()>0){
+                for(ItemContrato it:ct.getItens()){
                     try(PreparedStatement s=c.prepareStatement("UPDATE estoque SET quantidade=quantidade-? WHERE produto_id=? AND quantidade>=?")){
-                        s.setInt(1,ct.getQuantidade());s.setInt(2,ct.getProdutoId());s.setInt(3,ct.getQuantidade());
+                        s.setInt(1,it.getQuantidade());s.setInt(2,it.getProdutoId());s.setInt(3,it.getQuantidade());
                         if(s.executeUpdate()==0){ c.rollback(); return false; }
                     }
                 }

@@ -13,9 +13,11 @@ public class App extends Application {
 
     @Override
     public void start(Stage stage) throws Exception {
-        scene = new Scene(loadFXML("primary"), 960, 640);
+        scene = new Scene(loadFXML("primary"), 1024, 680);
         scene.getStylesheets().add(App.class.getResource("style.css").toExternalForm());
         stage.setTitle("Hell Market Simulator");
+        stage.setMinWidth(900);
+        stage.setMinHeight(620);
         stage.setScene(scene);
         stage.show();
     }
