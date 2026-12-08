@@ -66,7 +66,6 @@ CREATE TABLE IF NOT EXISTS upgrades (
     custo     NUMERIC(12,2) NOT NULL DEFAULT 0
 );
 
--- NOVO: produtos que cada contrato pede (um contrato pode pedir vários produtos)
 CREATE TABLE IF NOT EXISTS contrato_itens (
     id          SERIAL PRIMARY KEY,
     contrato_id INT NOT NULL REFERENCES contratos(id) ON DELETE CASCADE,
@@ -79,11 +78,9 @@ CREATE TABLE IF NOT EXISTS contrato_itens (
 -- 2) COLUNAS NOVAS
 -- ------------------------------------------------------------
 
--- contratos: bônus de lucro permanente e nível (grupo)
 ALTER TABLE contratos ADD COLUMN IF NOT EXISTS bonus_recompensa NUMERIC DEFAULT 0;
 ALTER TABLE contratos ADD COLUMN IF NOT EXISTS grupo INT;
 
--- upgrades: tipo (LUCRO, PACIENCIA, CAPACIDADE), valor do efeito e se já foi comprado
 ALTER TABLE upgrades ADD COLUMN IF NOT EXISTS bonus_lucro NUMERIC DEFAULT 0;
 ALTER TABLE upgrades ADD COLUMN IF NOT EXISTS comprado BOOLEAN DEFAULT FALSE;
 ALTER TABLE upgrades ADD COLUMN IF NOT EXISTS tipo VARCHAR(20) DEFAULT 'LUCRO';
@@ -91,7 +88,8 @@ ALTER TABLE upgrades ADD COLUMN IF NOT EXISTS valor NUMERIC DEFAULT 0;
 
 
 -- ------------------------------------------------------------
--- 3) PRODUTOS (do documento do jogo). preco = custo de 1 unidade
+-- 3) PRODUTOS. preco = custo base de 1 unidade
+--    (o preço real depende do fornecedor, de eventos e das habilidades da classe)
 -- ------------------------------------------------------------
 
 INSERT INTO produtos(nome, categoria, preco)
@@ -111,7 +109,12 @@ FROM (VALUES
   ('Poção da Juventude Eterna',           'Pacto',      90),
   ('Especiaria da Gula',                  'Pacto',      70),
   ('Poção de Ano de Vida',                'Pacto',     100),
-  ('Poção da Obsessão',                   'Pacto',      80)
+  ('Poção da Obsessão',                   'Pacto',      80),
+  -- NOVOS: Lendários (só o Contrabandista de Mammon vende; liberado com reputação ou na etapa 3)
+  ('Chama Eterna',                        'Lendário',  150),
+  ('Coroa de Espinhos Negros',            'Lendário',  220),
+  ('Essência do Abismo',                  'Lendário',  180),
+  ('Grimório Proibido',                   'Lendário',  260)
 ) AS v(nome, cat, preco)
 WHERE NOT EXISTS (SELECT 1 FROM produtos p WHERE lower(p.nome) = lower(v.nome));
 
@@ -124,6 +127,7 @@ ON CONFLICT (produto_id) DO NOTHING;
 -- 4) CONTRATOS
 --    Mesmo "grupo" = mesmo nível: o jogador escolhe UM deles
 --    (mesmo pedido, recompensa diferente).
+--    'Chefe Menor' = chefe intermediário (um contrato só, fim da etapa).
 --    Lúcifer = grupo 99 = chefe final.
 -- ------------------------------------------------------------
 
@@ -138,54 +142,92 @@ CREATE TEMP TABLE tmp_itens (
 );
 
 INSERT INTO tmp_contratos VALUES
-  -- nível 1
-  ('Mamon',        'Armar a guarda do cofre',          160, 'Normal',  0, 1),
-  ('Asmodeu',      'Armar os guardas do harém',        110, 'Normal', 10, 1),
-  -- nível 2
-  ('Belzebu',      'Iluminar o banquete',              110, 'Normal',  0, 2),
-  ('Belial',       'Iluminar a cerimônia',              70, 'Normal', 10, 2),
-  -- nível 3
-  ('Baal',         'Decorar o salão do trono',         150, 'Normal',  0, 3),
-  ('Astaroth',     'Decorar a biblioteca proibida',    100, 'Normal', 10, 3),
-  -- nível 4
-  ('Leviatã',      'Reforçar as muralhas',             260, 'Difícil', 0, 4),
-  ('Behemoth',     'Reforçar a arena',                 190, 'Difícil',10, 4),
-  -- nível 5
-  ('Lilith',       'Banquete da eternidade',           400, 'Difícil', 0, 5),
-  ('Azazel',       'Presente para a corte',            290, 'Difícil',15, 5),
-  -- nível 6
-  ('Abaddon',      'Festa sem fim',                    340, 'Difícil', 0, 6),
-  ('Mefistófeles', 'Degustação maldita',               240, 'Difícil',15, 6),
-  -- chefe final
-  ('Lúcifer',      'CONTRATO FINAL: anos de vida para o trono', 2500, 'Chefe', 0, 99);
+  -- ETAPA 1: Pequeno Comerciante
+  ('Mamon',        'Armar a guarda do cofre',                   180, 'Normal',      0,  1),
+  ('Asmodeu',      'Armar os guardas do harém',                 130, 'Normal',     10,  1),
+  ('Belzebu',      'Iluminar o banquete',                       120, 'Normal',      0,  2),
+  ('Belial',       'Iluminar a cerimônia',                       80, 'Normal',     10,  2),
+  -- ETAPA 2: Comerciante Reconhecido
+  ('Baal',         'Decorar o salão do trono',                  200, 'Normal',      0,  3),
+  ('Astaroth',     'Decorar a biblioteca proibida',             145, 'Normal',     10,  3),
+  ('Leviatã',      'Reforçar as muralhas',                      380, 'Difícil',     0,  4),
+  ('Behemoth',     'Reforçar a arena',                          290, 'Difícil',    10,  4),
+  ('Azazel',       'PROVA DO FISCAL: armar o exército',         540, 'Chefe Menor', 5,  5),
+  -- ETAPA 3: Magnata Infernal
+  ('Lilith',       'Banquete da eternidade',                    500, 'Difícil',     0,  6),
+  ('Asmodeu',      'Presente para a corte',                     380, 'Difícil',    15,  6),
+  ('Abaddon',      'Festa sem fim',                             580, 'Difícil',     0,  7),
+  ('Mefistófeles', 'Degustação maldita',                        440, 'Difícil',    15,  7),
+  ('Leviatã',      'PROVA DO ORGULHO: muralhas de Leviatã',     650, 'Chefe Menor', 5,  8),
+  -- ETAPA 4: Senhor do Comércio (produtos Lendários)
+  ('Baal',         'Relíquias do trono',                        830, 'Difícil',     0,  9),
+  ('Belzebu',      'Banquete do Senhor das Moscas',             680, 'Difícil',    20,  9),
+  ('Mamon',        'O cofre eterno',                            880, 'Difícil',     0, 10),
+  ('Lilith',       'Obsessão eterna',                           680, 'Difícil',    20, 10),
+  ('Belzebu',      'A COBRANÇA FINAL: pacto de Belzebu',       1150, 'Chefe Menor', 5, 11),
+  -- ETAPA 5: Desafio de Lúcifer
+  ('Lúcifer',      'CONTRATO FINAL: anos de vida para o trono', 3500, 'Chefe',      0, 99);
 
 INSERT INTO tmp_itens VALUES
   ('Mamon',        'Armar a guarda do cofre',          'Tridente de Ferro Infernal', 2),
   ('Asmodeu',      'Armar os guardas do harém',        'Tridente de Ferro Infernal', 2),
   ('Belzebu',      'Iluminar o banquete',              'Vela Escura', 3),
   ('Belial',       'Iluminar a cerimônia',             'Vela Escura', 3),
+
   ('Baal',         'Decorar o salão do trono',         'Cabeça de Bode', 2),
+  ('Baal',         'Decorar o salão do trono',         'Vela Escura', 2),
   ('Astaroth',     'Decorar a biblioteca proibida',    'Cabeça de Bode', 2),
-  ('Leviatã',      'Reforçar as muralhas',             'Escudo de Leviatã', 2),
-  ('Leviatã',      'Reforçar as muralhas',             'Água do Mal', 1),
-  ('Behemoth',     'Reforçar a arena',                 'Escudo de Leviatã', 2),
-  ('Behemoth',     'Reforçar a arena',                 'Água do Mal', 1),
+  ('Astaroth',     'Decorar a biblioteca proibida',    'Vela Escura', 2),
+  ('Leviatã',      'Reforçar as muralhas',             'Escudo de Leviatã', 3),
+  ('Leviatã',      'Reforçar as muralhas',             'Água do Mal', 2),
+  ('Behemoth',     'Reforçar a arena',                 'Escudo de Leviatã', 3),
+  ('Behemoth',     'Reforçar a arena',                 'Água do Mal', 2),
+  ('Azazel',       'PROVA DO FISCAL: armar o exército','Tridente de Ferro Infernal', 3),
+  ('Azazel',       'PROVA DO FISCAL: armar o exército','Machado de Ossos', 2),
+  ('Azazel',       'PROVA DO FISCAL: armar o exército','Chicote Espinho de Metal de Sangue', 2),
+
   ('Lilith',       'Banquete da eternidade',           'Poção da Juventude Eterna', 2),
-  ('Lilith',       'Banquete da eternidade',           'Sangue de Pentagrama', 1),
-  ('Azazel',       'Presente para a corte',            'Poção da Juventude Eterna', 2),
-  ('Azazel',       'Presente para a corte',            'Sangue de Pentagrama', 1),
-  ('Abaddon',      'Festa sem fim',                    'Especiaria da Gula', 2),
-  ('Abaddon',      'Festa sem fim',                    'Lágrimas de Inocentes', 1),
-  ('Mefistófeles', 'Degustação maldita',               'Especiaria da Gula', 2),
-  ('Mefistófeles', 'Degustação maldita',               'Lágrimas de Inocentes', 1),
-  ('Lúcifer',      'CONTRATO FINAL: anos de vida para o trono', 'Poção de Ano de Vida', 4),
+  ('Lilith',       'Banquete da eternidade',           'Sangue de Pentagrama', 2),
+  ('Asmodeu',      'Presente para a corte',            'Poção da Juventude Eterna', 2),
+  ('Asmodeu',      'Presente para a corte',            'Sangue de Pentagrama', 2),
+  ('Abaddon',      'Festa sem fim',                    'Especiaria da Gula', 3),
+  ('Abaddon',      'Festa sem fim',                    'Lágrimas de Inocentes', 2),
+  ('Mefistófeles', 'Degustação maldita',               'Especiaria da Gula', 3),
+  ('Mefistófeles', 'Degustação maldita',               'Lágrimas de Inocentes', 2),
+  ('Leviatã',      'PROVA DO ORGULHO: muralhas de Leviatã', 'Escudo de Leviatã', 3),
+  ('Leviatã',      'PROVA DO ORGULHO: muralhas de Leviatã', 'Água do Mal', 2),
+  ('Leviatã',      'PROVA DO ORGULHO: muralhas de Leviatã', 'Cruz Invertida', 2),
+
+  ('Baal',         'Relíquias do trono',               'Chama Eterna', 1),
+  ('Baal',         'Relíquias do trono',               'Altar Demoníaco', 2),
+  ('Baal',         'Relíquias do trono',               'Cruz Invertida', 2),
+  ('Belzebu',      'Banquete do Senhor das Moscas',    'Chama Eterna', 1),
+  ('Belzebu',      'Banquete do Senhor das Moscas',    'Poção da Obsessão', 2),
+  ('Belzebu',      'Banquete do Senhor das Moscas',    'Especiaria da Gula', 2),
+  ('Mamon',        'O cofre eterno',                   'Coroa de Espinhos Negros', 1),
+  ('Mamon',        'O cofre eterno',                   'Escudo de Leviatã', 3),
+  ('Mamon',        'O cofre eterno',                   'Tridente de Ferro Infernal', 2),
+  ('Lilith',       'Obsessão eterna',                  'Coroa de Espinhos Negros', 1),
+  ('Lilith',       'Obsessão eterna',                  'Poção da Obsessão', 3),
+  ('Belzebu',      'A COBRANÇA FINAL: pacto de Belzebu','Grimório Proibido', 1),
+  ('Belzebu',      'A COBRANÇA FINAL: pacto de Belzebu','Essência do Abismo', 1),
+  ('Belzebu',      'A COBRANÇA FINAL: pacto de Belzebu','Poção da Juventude Eterna', 3),
+
+  ('Lúcifer',      'CONTRATO FINAL: anos de vida para o trono', 'Poção de Ano de Vida', 5),
   ('Lúcifer',      'CONTRATO FINAL: anos de vida para o trono', 'Altar Demoníaco', 2),
-  ('Lúcifer',      'CONTRATO FINAL: anos de vida para o trono', 'Lágrimas de Inocentes', 2);
+  ('Lúcifer',      'CONTRATO FINAL: anos de vida para o trono', 'Lágrimas de Inocentes', 3),
+  ('Lúcifer',      'CONTRATO FINAL: anos de vida para o trono', 'Chama Eterna', 1);
 
 -- Esconde contratos de teste antigos (os que não têm grupo). Não apaga nada.
 UPDATE contratos SET concluido = TRUE WHERE grupo IS NULL;
 
--- Atualiza contratos que já existiam (de versões anteriores deste script)
+-- Contratos de versões anteriores que não existem mais nesta lista ficam escondidos para sempre
+UPDATE contratos c
+   SET concluido = TRUE, grupo = NULL
+ WHERE c.grupo IS NOT NULL
+   AND NOT EXISTS (SELECT 1 FROM tmp_contratos t WHERE t.demonio = c.demonio AND t.descricao = c.descricao);
+
+-- Atualiza contratos que já existiam
 UPDATE contratos c
    SET recompensa = t.recompensa, dificuldade = t.dificuldade,
        bonus_recompensa = t.bonus, grupo = t.grupo
@@ -197,6 +239,15 @@ INSERT INTO contratos(demonio, descricao, recompensa, dificuldade, bonus_recompe
 SELECT t.demonio, t.descricao, t.recompensa, t.dificuldade, t.bonus, t.grupo
   FROM tmp_contratos t
  WHERE NOT EXISTS (SELECT 1 FROM contratos c WHERE c.demonio = t.demonio AND c.descricao = t.descricao);
+
+-- Remove itens antigos que não fazem mais parte do contrato
+DELETE FROM contrato_itens ci
+ USING contratos c
+ WHERE ci.contrato_id = c.id
+   AND EXISTS (SELECT 1 FROM tmp_itens t WHERE t.demonio = c.demonio AND t.descricao = c.descricao)
+   AND NOT EXISTS (SELECT 1 FROM tmp_itens t
+                     JOIN produtos p ON lower(p.nome) = lower(t.produto)
+                    WHERE t.demonio = c.demonio AND t.descricao = c.descricao AND p.id = ci.produto_id);
 
 -- Itens pedidos por cada contrato
 UPDATE contrato_itens ci
@@ -227,12 +278,16 @@ CREATE TEMP TABLE tmp_upgrades (
 );
 
 INSERT INTO tmp_upgrades VALUES
-  ('Balcão Reforçado',       'Demônios pagam melhor por atendimento rápido', 100, 'LUCRO',      10),
-  ('Placa em Chamas',        'Mais fama no inferno, mais gorjeta',           180, 'LUCRO',      15),
-  ('Selo de Belzebu',        'Parceria oficial com o Senhor das Moscas',     300, 'LUCRO',      25),
-  ('Ampulheta Maldita',      'O tempo passa mais devagar para os clientes',  120, 'PACIENCIA',  30),
-  ('Ampulheta Eterna',       'Demônios esperam muito mais',                  250, 'PACIENCIA',  45),
-  ('Prateleiras Infernais',  'Cabe mais produto no estoque',                 150, 'CAPACIDADE',  5);
+  ('Balcão Reforçado',          'Demônios pagam melhor por atendimento rápido', 100, 'LUCRO',      10),
+  ('Placa em Chamas',           'Mais fama no inferno, mais gorjeta',           180, 'LUCRO',      15),
+  ('Selo de Belzebu',           'Parceria oficial com o Senhor das Moscas',     300, 'LUCRO',      25),
+  ('Ampulheta Maldita',         'O tempo passa mais devagar para os clientes',  120, 'PACIENCIA',  30),
+  ('Ampulheta Eterna',          'Demônios esperam muito mais',                  250, 'PACIENCIA',  45),
+  ('Prateleiras Infernais',     'Cabe mais produto no estoque',                 150, 'CAPACIDADE',  5),
+  -- novos (fim de jogo, caros de propósito: você não consegue comprar tudo)
+  ('Cofre Blindado',            'Lucro de verdade para quem já é grande',       450, 'LUCRO',      20),
+  ('Prateleiras Abissais',      'Um depósito sem fundo',                        400, 'CAPACIDADE',  5),
+  ('Ampulheta do Tempo Parado', 'Quase parar o tempo para os demônios',         500, 'PACIENCIA',  60);
 
 UPDATE upgrades u
    SET descricao = t.descricao, custo = t.custo, tipo = t.tipo, valor = t.valor
@@ -243,15 +298,3 @@ INSERT INTO upgrades(nome, descricao, custo, tipo, valor)
 SELECT t.nome, t.descricao, t.custo, t.tipo, t.valor
   FROM tmp_upgrades t
  WHERE NOT EXISTS (SELECT 1 FROM upgrades u WHERE lower(u.nome) = lower(t.nome));
-
--- Upgrades antigos que não estão na lista acima continuam existindo,
--- mas sem efeito (valor 0). Se quiser limpá-los: DELETE FROM upgrades WHERE valor = 0;
-
-
--- ------------------------------------------------------------
--- 6) CONFERÊNCIA (rode estas linhas depois para ver se deu certo)
--- ------------------------------------------------------------
--- SELECT count(*) AS produtos        FROM produtos;                          -- 15 ou mais
--- SELECT count(*) AS contratos       FROM contratos WHERE grupo IS NOT NULL; -- 13
--- SELECT count(*) AS itens_contratos FROM contrato_itens;                    -- 21
--- SELECT count(*) AS upgrades        FROM upgrades WHERE valor > 0;          -- 6
