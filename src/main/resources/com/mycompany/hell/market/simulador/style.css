@@ -133,3 +133,82 @@
 .progress-bar > .track { -fx-background-color: #2a0a0a; -fx-border-color: #6b1717; }
 .progress-bar > .bar { -fx-background-color: linear-gradient(#ff9a3a, #c0500a); -fx-background-insets: 0; -fx-padding: 6; }
 .progress-bar.perigo > .bar { -fx-background-color: linear-gradient(#ff4a3a, #a00a0a); }
+
+/* ================= v3: história, cartões, ouro ================= */
+.subtitulo-claro { -fx-text-fill: #c9b08a; -fx-font-style: italic; }
+.aviso-ouro { -fx-text-fill: #ffd24a; -fx-font-weight: bold; -fx-font-size: 15px; -fx-effect: dropshadow(gaussian, #8a6a1a, 6, 0.3, 0, 0); }
+
+/* véu escuro por cima das artes de fundo */
+.veu {
+    -fx-background-color: rgba(10, 2, 5, 0.82);
+    -fx-border-color: #c8962a;
+    -fx-border-width: 2;
+    -fx-background-radius: 6;
+    -fx-border-radius: 6;
+}
+.painel-info {
+    -fx-background-color: #1c080d;
+    -fx-border-color: #8a6a1a;
+    -fx-border-width: 1;
+    -fx-padding: 10 14 10 14;
+    -fx-text-fill: #f0d9b5;
+}
+
+/* introdução narrativa */
+.caixa-narrativa {
+    -fx-background-color: rgba(10, 2, 5, 0.88);
+    -fx-border-color: #c8962a;
+    -fx-border-width: 2;
+    -fx-background-radius: 6;
+    -fx-border-radius: 6;
+}
+.narrativa { -fx-font-size: 18px; -fx-text-fill: #f0d9b5; }
+
+/* cartões (contratos, produtos, upgrades, missões...) */
+.cartao {
+    -fx-background-color: linear-gradient(#240a10, #170509);
+    -fx-border-color: #6b1717;
+    -fx-border-width: 2;
+    -fx-background-radius: 5;
+    -fx-border-radius: 5;
+}
+.cartao:hover { -fx-border-color: #c8962a; }
+.cartao-chefe { -fx-border-color: #ff3b00; -fx-effect: dropshadow(gaussian, #ff3b00, 12, 0.25, 0, 0); }
+.cartao-especial { -fx-border-color: #b070e0; }
+.cartao-classe { -fx-border-color: #c8962a; }
+
+/* etiquetas */
+.badge {
+    -fx-background-color: #3a0e12;
+    -fx-border-color: #8a6a1a;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+    -fx-padding: 3 10 3 10;
+    -fx-text-fill: #ffd27a;
+    -fx-font-size: 12px;
+}
+.badge-etapa { -fx-background-color: #7a2222; -fx-text-fill: #ffe0a0; -fx-font-size: 14px; -fx-font-weight: bold; }
+
+/* ícone padrão (sem arte) */
+.icone-inicial { -fx-text-fill: #ffd27a; -fx-font-weight: bold; }
+
+/* janelas de diálogo/eventos */
+.dialogo-raiz {
+    -fx-background-color: linear-gradient(to bottom, #2a0a10, #0d0306);
+    -fx-border-color: #c8962a;
+    -fx-border-width: 3;
+}
+
+/* áreas rolantes transparentes (senão ficam brancas) */
+.scroll-pane, .scroll-pane > .viewport, .scroll-escuro, .scroll-escuro > .viewport {
+    -fx-background-color: transparent;
+}
+.scroll-pane > .corner { -fx-background-color: transparent; }
+.scroll-bar { -fx-background-color: #1c080d; }
+.scroll-bar .thumb { -fx-background-color: #6b1717; -fx-background-radius: 4; }
+.scroll-bar .increment-button, .scroll-bar .decrement-button { -fx-background-color: #1c080d; -fx-padding: 0; }
+
+/* barras */
+.progress-bar.barra-rep > .bar { -fx-background-color: linear-gradient(#ffd24a, #b8860b); }
+.progress-bar.barra-divida > .bar { -fx-background-color: linear-gradient(#b070e0, #5a1a8a); }
+.progress-bar.barra-estoque > .bar { -fx-background-color: linear-gradient(#7fe08a, #2a8a3a); }

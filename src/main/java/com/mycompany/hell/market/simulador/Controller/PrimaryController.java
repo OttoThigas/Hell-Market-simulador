@@ -66,7 +66,7 @@ public class PrimaryController {
         b.setOnMouseExited(e -> b.setEffect(null));
     }
 
-    @FXML private void jogar() throws Exception { App.setRoot("personagem"); }
+    @FXML private void jogar() throws Exception { App.setRoot("introducao"); }
     @FXML private void comoJogar() throws Exception { App.setRoot("explicarjogo"); }
     @FXML private void sair() { System.exit(0); }
 }

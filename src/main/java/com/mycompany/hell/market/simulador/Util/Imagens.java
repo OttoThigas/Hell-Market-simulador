@@ -2,17 +2,22 @@ package com.mycompany.hell.market.simulador.Util;
 
 import com.mycompany.hell.market.simulador.App;
 import java.net.URL;
-import java.text.Normalizer;
+import java.util.HashMap;
+import java.util.Map;
 import javafx.scene.image.Image;
 import javafx.scene.image.PixelReader;
 import javafx.scene.image.WritableImage;
 
-/** Carrega artes da pasta resources/.../images (devolve null se o arquivo não existir). */
+/** Carrega artes da pasta resources/.../images (devolve null se o arquivo não existir). Usa cache. */
 public class Imagens {
+    private static final Map<String, Image> CACHE = new HashMap<>();
 
     public static Image carregar(String caminho) {
+        if (CACHE.containsKey(caminho)) return CACHE.get(caminho);
         URL url = App.class.getResource(caminho);
-        return url == null ? null : new Image(url.toExternalForm());
+        Image img = url == null ? null : new Image(url.toExternalForm());
+        CACHE.put(caminho, img);
+        return img;
     }
 
     /** Corta a margem transparente da imagem, para o botão ficar do tamanho da arte. */
@@ -40,7 +45,6 @@ public class Imagens {
 
     /** "Mefistófeles" -> "mefistofeles" (nome do arquivo da arte do demônio). */
     public static String slug(String nome) {
-        String s = Normalizer.normalize(nome, Normalizer.Form.NFD).replaceAll("\\p{M}", "");
-        return s.toLowerCase().replaceAll("[^a-z0-9]", "");
+        return Texto.slug(nome);
     }
 }

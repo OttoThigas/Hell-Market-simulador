@@ -22,11 +22,11 @@ public class ContratoDAO {
         List<contrato> lista=new ArrayList<>();
         Map<Integer,List<ItemContrato>> itens=new HashMap<>();
         try(Connection c=Conexao.conectar()){
-            String sqlItens="SELECT ci.contrato_id, ci.produto_id, ci.quantidade, p.nome, p.preco FROM contrato_itens ci JOIN produtos p ON p.id=ci.produto_id ORDER BY ci.id";
+            String sqlItens="SELECT ci.contrato_id, ci.produto_id, ci.quantidade, p.nome, p.preco, p.categoria FROM contrato_itens ci JOIN produtos p ON p.id=ci.produto_id ORDER BY ci.id";
             try(PreparedStatement s=c.prepareStatement(sqlItens); ResultSet r=s.executeQuery()){
                 while(r.next()){
                     itens.computeIfAbsent(r.getInt("contrato_id"),k->new ArrayList<>())
-                         .add(new ItemContrato(r.getInt("produto_id"),r.getString("nome"),r.getInt("quantidade"),r.getDouble("preco")));
+                         .add(new ItemContrato(r.getInt("produto_id"),r.getString("nome"),r.getInt("quantidade"),r.getDouble("preco"),r.getString("categoria")));
                 }
             }
             try(PreparedStatement s=c.prepareStatement("SELECT * FROM contratos WHERE concluido=false ORDER BY id"); ResultSet r=s.executeQuery()){

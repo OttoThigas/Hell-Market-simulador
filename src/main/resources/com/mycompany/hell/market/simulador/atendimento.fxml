@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?import javafx.geometry.Insets?>
-<?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
@@ -18,6 +17,7 @@
                 <Region HBox.hgrow="ALWAYS"/>
                 <Label fx:id="saldo" styleClass="saldo"/>
             </HBox>
+            <Label fx:id="perfilInfo" styleClass="subtitulo-claro"/>
             <HBox spacing="10" alignment="CENTER_LEFT">
                 <Label text="Paciência do demônio:"/>
                 <ProgressBar fx:id="paciencia" prefWidth="420" progress="1.0"/>
@@ -26,14 +26,13 @@
         </VBox>
     </top>
     <left>
-        <StackPane styleClass="retrato" prefWidth="280" prefHeight="340" minWidth="280" minHeight="340" maxHeight="340">
-            <Label fx:id="inicial" styleClass="retrato-inicial"/>
-            <ImageView fx:id="arte" fitWidth="270" fitHeight="330" preserveRatio="true"/>
+        <StackPane fx:id="retratoBox" minWidth="280" prefWidth="280" minHeight="340" maxHeight="340" alignment="TOP_CENTER">
+            <BorderPane.margin><Insets top="10"/></BorderPane.margin>
         </StackPane>
     </left>
     <center>
         <VBox spacing="12">
-            <padding><Insets left="22"/></padding>
+            <padding><Insets left="22" top="10"/></padding>
             <Label fx:id="fala" styleClass="fala" wrapText="true"/>
             <Label fx:id="pagamento" styleClass="saldo" wrapText="true"/>
             <Label text="O que o demônio quer:" styleClass="subtitulo"/>
@@ -45,7 +44,7 @@
         <HBox spacing="14" alignment="CENTER">
             <padding><Insets top="14"/></padding>
             <Button fx:id="btnEntregar" text="Entregar pedido" onAction="#entregar"/>
-            <Button text="Dispensar demônio (multa R$ 25)" onAction="#desistir"/>
+            <Button fx:id="btnDispensar" text="Dispensar demônio" onAction="#desistir"/>
         </HBox>
     </bottom>
 </BorderPane>

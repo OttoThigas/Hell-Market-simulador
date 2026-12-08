@@ -31,6 +31,8 @@ public class JornadaDAO {
             s.executeUpdate("UPDATE contratos SET concluido=false WHERE grupo IS NOT NULL");
             s.executeUpdate("UPDATE upgrades SET comprado=false");
             s.executeUpdate("INSERT INTO estoque(produto_id,quantidade) SELECT id,1 FROM produtos ON CONFLICT (produto_id) DO UPDATE SET quantidade=1");
+            // produtos Lendários começam em 0: só aparecem com reputação/etapa e fornecedor especial
+            s.executeUpdate("UPDATE estoque SET quantidade=0 WHERE produto_id IN (SELECT id FROM produtos WHERE categoria='Lendário')");
         }
     }
 

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.control.*?>
+<StackPane fx:id="raiz" xmlns="http://javafx.com/javafx/13" xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="com.mycompany.hell.market.simulador.Controller.IntroController">
+    <ImageView fx:id="fundo" managed="false"/>
+    <BorderPane>
+        <center>
+            <StackPane fx:id="retratoBox" alignment="CENTER_RIGHT">
+                <padding><Insets right="80"/></padding>
+            </StackPane>
+        </center>
+        <bottom>
+            <VBox spacing="10" styleClass="caixa-narrativa">
+                <BorderPane.margin><Insets top="10" right="40" bottom="30" left="40"/></BorderPane.margin>
+                <padding><Insets top="16" right="24" bottom="16" left="24"/></padding>
+                <Label fx:id="tituloCena" styleClass="titulo-menor"/>
+                <Label fx:id="textoCena" styleClass="narrativa" wrapText="true" minHeight="110"/>
+                <HBox spacing="12" alignment="CENTER_RIGHT">
+                    <Label fx:id="contador" styleClass="aviso"/>
+                    <Button text="Pular introdução" onAction="#pular"/>
+                    <Button fx:id="btnContinuar" text="Continuar" onAction="#continuar"/>
+                </HBox>
+            </VBox>
+        </bottom>
+    </BorderPane>
+</StackPane>

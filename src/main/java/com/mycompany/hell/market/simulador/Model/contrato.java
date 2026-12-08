@@ -4,8 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- *
- * @author aluno
+ * Contrato de um demônio. Contratos do banco têm id &gt; 0; contratos especiais criados durante a
+ * partida (ofertas de Lilith, etc.) têm id negativo e dificuldade "Especial".
  */
 public class contrato {
     private int id;
@@ -45,6 +45,23 @@ public class contrato {
     public boolean isChefe() {
         String d = demonio == null ? "" : demonio.toLowerCase();
         return d.contains("lucifer") || d.contains("lúcifer");
+    }
+
+    /** Chefe intermediário (fim de cada etapa). */
+    public boolean isChefeMenor() {
+        return dificuldade != null && dificuldade.toLowerCase().startsWith("chefe menor");
+    }
+
+    /** Contrato especial criado durante a partida (não existe no banco). */
+    public boolean isEspecial() {
+        return id < 0 || "Especial".equalsIgnoreCase(dificuldade);
+    }
+
+    public boolean temCategoria(String categoria) {
+        for (ItemContrato it : itens) {
+            if (it.getCategoria().equalsIgnoreCase(categoria)) return true;
+        }
+        return false;
     }
 
     /** Ex.: "2x Tridente de Ferro Infernal, 1x Água do Mal" */

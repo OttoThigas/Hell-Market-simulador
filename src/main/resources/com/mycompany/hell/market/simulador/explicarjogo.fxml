@@ -1,22 +1,69 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?import javafx.geometry.Insets?>
-<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.Button?>
-<BorderPane xmlns="http://javafx.com/javafx/13" xmlns:fx="http://javafx.com/fxml/1"
-            fx:controller="com.mycompany.hell.market.simulador.Controller.ComoJogarController">
-    <padding><Insets top="30" right="50" bottom="30" left="50"/></padding>
-    <top><Label text="Como Jogar" styleClass="titulo"/></top>
-    <center><VBox spacing="12">
-        <padding><Insets top="20"/></padding>
-        <Label wrapText="true" text="1. Crie seu mercador. Você começa com R$ 500 e 1 unidade de cada produto."/>
-        <Label wrapText="true" text="2. No mercado, escolha UM contrato na aba Contratos. Os contratos do mesmo nível pedem o mesmo, mas pagam de formas diferentes (mais dinheiro agora ou lucro permanente)."/>
-        <Label wrapText="true" text="3. Ao aceitar, o demônio aparece e diz o que quer. Você tem pouco tempo: confira o estoque e compre o que faltar ali mesmo."/>
-        <Label wrapText="true" text="4. Entregue o pedido para receber o pagamento. Cada contrato cobra R$ 20 de aluguel. Se o demônio perder a paciência ou você o dispensar, paga multa."/>
-        <Label wrapText="true" text="5. Gaste em Upgrades para ganhar mais lucro, mais paciência dos demônios e prateleiras maiores."/>
-        <Label wrapText="true" text="6. Com upgrades e contratos suficientes, Lúcifer aparece com o contrato final. Não dá para recusar: tenha tudo no estoque!"/>
-        <Label wrapText="true" text="7. Se o dinheiro ficar negativo, ou você não puder mais comprar nem entregar nada, o mercado vai à falência."/>
-    </VBox></center>
-    <bottom><Button text="Voltar ao menu" onAction="#voltar"/></bottom>
-</BorderPane>
+<?import javafx.scene.control.ScrollPane?>
+<StackPane fx:id="raiz" xmlns="http://javafx.com/javafx/13" xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="com.mycompany.hell.market.simulador.Controller.ComoJogarController">
+    <ImageView fx:id="fundo" managed="false"/>
+    <VBox spacing="10" styleClass="veu" maxWidth="940" maxHeight="670" alignment="TOP_CENTER">
+        <padding><Insets top="16" right="30" bottom="16" left="30"/></padding>
+        <Label text="Como Jogar" styleClass="titulo"/>
+        <ScrollPane fitToWidth="true" styleClass="scroll-escuro" prefHeight="500">
+            <content>
+                <VBox spacing="8">
+                    <padding><Insets top="6" right="14" bottom="6" left="6"/></padding>
+
+                    <Label text="A HISTÓRIA" styleClass="subtitulo"/>
+                    <Label wrapText="true" text="Você morreu e foi parar no Inferno. Lá existe uma sociedade organizada, com mercados, comerciantes e demônios consumidores. O comércio infernal está em crise e Lúcifer permitiu que algumas almas administrassem estabelecimentos. Belzebu ofereceu a você o seu próprio mercado e você aceitou. Agora existe um contrato: crescer, ganhar reputação, cumprir pedidos e, quem sabe, conquistar a sua liberdade."/>
+
+                    <Label text="O OBJETIVO" styleClass="subtitulo"/>
+                    <Label wrapText="true" text="Atender os demônios com os produtos que eles pedem, ganhar dinheiro e reputação, pagar a dívida de R$ 600 com Belzebu e sobreviver até o Desafio de Lúcifer. O final que você alcança depende das suas decisões."/>
+
+                    <Label text="1. CRIAÇÃO DO MERCADOR" styleClass="subtitulo"/>
+                    <Label wrapText="true" text="Escolha um nome e uma especialização. Você começa com R$ 500, 1 unidade de cada produto e +2 unidades de cada produto da categoria da sua classe. Armeiro Infernal: armas, com custo menor de Armamentos. Ritualista Sombrio: reputação e proteção contra eventos ruins. Alquimista de Pactos: lucro alto e clientes mais pacientes."/>
+
+                    <Label text="2. CONTRATOS" styleClass="subtitulo"/>
+                    <Label wrapText="true" text="Na aba Contratos você escolhe UM contrato por nível. Eles pedem praticamente os mesmos produtos, mas a recompensa muda: uns pagam mais dinheiro agora, outros dão um percentual de lucro permanente para o resto do jogo. Ao entregar um, os outros do mesmo nível somem e o demônio recusado comenta. Contratos especiais de Lilith aparecem separados e têm prazo para expirar."/>
+
+                    <Label text="3. ATENDIMENTO" styleClass="subtitulo"/>
+                    <Label wrapText="true" text="Ao aceitar, o demônio chega e a barra de paciência começa a baixar. Confira o estoque, compre na hora o que faltar (botões +1 ou Comprar tudo) e clique em Entregar. Entregar com mais da metade da paciência sobrando dá +2 de reputação. Se o tempo acabar, ou se você dispensar o demônio, paga multa e perde reputação (-5 por atraso, -8 por dispensa). Ninguém dispensa Lúcifer."/>
+
+                    <Label text="4. AS 5 ETAPAS" styleClass="subtitulo"/>
+                    <Label wrapText="true" text="Pequeno Comerciante, Comerciante Reconhecido, Magnata Infernal, Senhor do Comércio e Desafio de Lúcifer. A cada etapa os pedidos ficam maiores e mais caros, os prazos ficam menores e o aluguel por contrato sobe (R$ 20, 30, 40, 55 e 70). O último contrato das etapas 2, 3 e 4 é um chefe intermediário: um pedido grande, com muita reputação em jogo. Ao entrar numa etapa nova você ganha 1 ponto de habilidade."/>
+
+                    <Label text="5. LOJA E FORNECEDORES" styleClass="subtitulo"/>
+                    <Label wrapText="true" text="A compra é automática no fornecedor liberado mais barato. Mercado das Almas: preço cheio. Feira do Pecado: armas e rituais mais baratos (reputação 20). Alquimia de Lilith: pactos mais baratos (reputação 40). Contrabandista de Mammon: o único que vende produtos Lendários (reputação 30 ou etapa 3). Cada produto cabe em até 10 unidades nas prateleiras, e isso aumenta com upgrades, expansão e funcionários."/>
+
+                    <Label text="6. EVENTOS INFERNAIS" styleClass="subtitulo"/>
+                    <Label wrapText="true" text="De vez em quando, depois de um contrato, acontece um evento com escolhas: inspeção de Azazel, roubo de estoque, Festival do Pecado, mercador misterioso, greve dos fornecedores, promoção infernal, concorrente, gorjetas, rumores e ofertas de Belzebu, Lilith e Mammon. Leia com calma: toda escolha tem consequências, algumas custam dinheiro, outras reputação, e algumas influenciam eventos futuros e o seu final. Todo evento tem pelo menos uma opção sem custo em dinheiro."/>
+
+                    <Label text="7. REPUTAÇÃO" styleClass="subtitulo"/>
+                    <Label wrapText="true" text="Vai de 0 a 100. Sobe ao entregar contratos (mais ainda em contratos difíceis, chefes, especiais e entregas rápidas), cumprir missões e participar de eventos. Cai ao atrasar, dispensar demônios e tomar decisões duvidosas. Ela libera fornecedores, ofertas de Lilith e decide os finais. Acompanhe na aba Prestígio."/>
+
+                    <Label text="8. DÍVIDA E EMPRÉSTIMOS" styleClass="subtitulo"/>
+                    <Label wrapText="true" text="Belzebu cobra parcelas durante a história e você também pode pagar quando quiser na aba Prestígio. Se o dinheiro acabar e nenhum contrato puder ser atendido, Mammon oferece até 2 empréstimos (R$ 200 agora, mas a dívida sobe R$ 280 e você perde 2 de reputação). Sem alternativa, o mercado vai à falência e o jogo termina."/>
+
+                    <Label text="9. CLASSES E HABILIDADES" styleClass="subtitulo"/>
+                    <Label wrapText="true" text="Cada classe tem uma passiva e 3 habilidades, que você aprende gastando pontos na aba Habilidades. Os pontos vêm de começar o jogo, de avançar de etapa e de algumas missões. Você não aprende tudo: escolha o estilo de jogo."/>
+
+                    <Label text="10. EQUIPE, EXPANSÃO E UPGRADES" styleClass="subtitulo"/>
+                    <Label wrapText="true" text="Funcionários (até 4) dão bônus de capacidade, paciência, lucro ou proteção, mas cobram salário a cada contrato entregue. A expansão do mercado tem 3 níveis: mais capacidade e mais lucro, porém aluguel maior. Os upgrades são melhorias permanentes pagas com dinheiro. Tudo isso é caro de propósito: você não consegue comprar tudo, então planeje o caixa."/>
+
+                    <Label text="11. MISSÕES E CONQUISTAS" styleClass="subtitulo"/>
+                    <Label wrapText="true" text="Missões secundárias dão dinheiro, reputação e pontos de habilidade. Novas missões aparecem a cada etapa. Resgate o prêmio na aba Missões. As conquistas são desbloqueadas automaticamente e aparecem na aba Prestígio e na tela final."/>
+
+                    <Label text="12. OS FINAIS" styleClass="subtitulo"/>
+                    <Label wrapText="true" text="Final do Imperador: dívida totalmente paga e reputação 60 ou mais, você conquista a liberdade. Final do Traidor: 2 alianças secretas (Belzebu, Lilith ou Mammon) e reputação 40 ou mais, você derruba o sistema comercial do Inferno. Final do Servo: você cumpre os desafios, mas continua preso ao contrato. Falência: o dinheiro acabou e ninguém pôde ser atendido."/>
+
+                    <Label text="DICAS" styleClass="subtitulo"/>
+                    <Label wrapText="true" text="Guarde dinheiro para o contrato de Lúcifer, que pede muitos produtos de uma vez. Não ignore a dívida de Belzebu. Reponha o estoque antes de aceitar contratos grandes. Escolher a recompensa certa em cada nível vale mais do que correr."/>
+                </VBox>
+            </content>
+        </ScrollPane>
+        <Button text="Voltar ao menu" onAction="#voltar"/>
+    </VBox>
+</StackPane>

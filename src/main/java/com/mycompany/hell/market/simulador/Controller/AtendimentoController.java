@@ -4,12 +4,21 @@ import com.mycompany.hell.market.simulador.App;
 import com.mycompany.hell.market.simulador.DAO.ContratoDAO;
 import com.mycompany.hell.market.simulador.DAO.PedidoDAO;
 import com.mycompany.hell.market.simulador.DAO.ProdutoDAO;
+import com.mycompany.hell.market.simulador.Game.Cena;
+import com.mycompany.hell.market.simulador.Game.Conquistas;
+import com.mycompany.hell.market.simulador.Game.Finais;
+import com.mycompany.hell.market.simulador.Game.Narrativa;
+import com.mycompany.hell.market.simulador.Game.Personagens;
 import com.mycompany.hell.market.simulador.Model.ItemContrato;
 import com.mycompany.hell.market.simulador.Model.Produto;
 import com.mycompany.hell.market.simulador.Model.contrato;
+import com.mycompany.hell.market.simulador.Util.Dialogo;
 import com.mycompany.hell.market.simulador.Util.GameState;
-import com.mycompany.hell.market.simulador.Util.Imagens;
+import com.mycompany.hell.market.simulador.Util.Icones;
 import com.mycompany.hell.market.simulador.Util.Loja;
+import com.mycompany.hell.market.simulador.Util.Retratos;
+import com.mycompany.hell.market.simulador.Util.Texto;
+import java.util.List;
 import java.util.Map;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
@@ -19,9 +28,8 @@ import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ProgressBar;
-import javafx.scene.image.Image;
-import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.util.Duration;
 
@@ -31,19 +39,21 @@ public class AtendimentoController {
     @FXML private Label dificuldade;
     @FXML private Label saldo;
     @FXML private Label tempo;
-    @FXML private Label inicial;
+    @FXML private Label perfilInfo;
     @FXML private Label fala;
     @FXML private Label pagamento;
     @FXML private Label mensagem;
     @FXML private ProgressBar paciencia;
-    @FXML private ImageView arte;
+    @FXML private StackPane retratoBox;
     @FXML private VBox itensBox;
     @FXML private Button btnEntregar;
+    @FXML private Button btnDispensar;
 
     private contrato ct;
     private Timeline relogio;
     private int total;
     private int restante;
+    private boolean avisouPressa = false;
 
     @FXML private void initialize() {
         ct = GameState.getContratoAtual();
@@ -53,39 +63,57 @@ public class AtendimentoController {
             return;
         }
 
+        Personagens.Perfil pf = Personagens.de(ct.getDemonio());
         demonioNome.setText(ct.getDemonio());
         dificuldade.setText("[" + ct.getDificuldade() + "]");
+        perfilInfo.setText(pf.titulo + "  -  " + pf.personalidade);
+        retratoBox.getChildren().add(Retratos.criar(ct.getDemonio(), 270, 330));
 
-        // Arte do demônio: images/demonios/<nome sem acento>.png (ex.: mamon.png). Sem arte, mostra a inicial.
-        inicial.setText(ct.getDemonio().substring(0, 1).toUpperCase());
-        Image img = Imagens.carregar("images/demonios/" + Imagens.slug(ct.getDemonio()) + ".png");
-        if (img != null) {
-            arte.setImage(img);
-            arte.setSmooth(false);
-            inicial.setVisible(false);
-        }
-
-        double ganho = ct.getRecompensa() * (1 + GameState.getBonusLucro() / 100.0);
-        String premio = String.format("Pagamento: R$ %.2f", ganho);
+        double ganho = GameState.calcularPagamento(ct);
+        String premio = String.format("Pagamento: R$ %.0f", ganho);
         if (ct.getBonusRecompensa() > 0) premio += "  +  " + (int) ct.getBonusRecompensa() + "% de lucro permanente";
-        pagamento.setText(premio + String.format("   (aluguel: -R$ %.0f)", GameState.CUSTO_ENTREGA));
+        pagamento.setText(premio + String.format("   (aluguel: -R$ %.0f", GameState.getAluguel())
+                + (GameState.getSalarios() > 0 ? String.format(", salários: -R$ %.0f", GameState.getSalarios()) : "") + ")");
 
-        if (ct.isChefe()) {
-            fala.setText("Eu sou Lúcifer. Seu mercadinho só continua de pé se você me entregar tudo o que eu pedi. Não existe recusa, mortal.");
-        } else {
-            fala.setText("Mortal, " + ct.getDescricao().toLowerCase() + ". Traga o que eu pedi, e rápido: minha paciência é curta!");
-        }
+        // Falas: primeiro encontro (janela de diálogo) e fala do pedido (balão na tela)
+        final String slug = Texto.slug(ct.getDemonio());
+        final boolean primeiro = !GameState.jaEncontrou(slug);
+        final boolean chefe = ct.isChefe() || ct.isChefeMenor();
+        fala.setText(Personagens.fala(ct.getDemonio(), Personagens.Situacao.PEDIDO_ACEITO));
 
-        total = GameState.getPaciencia(ct.isChefe());
+        total = GameState.getPaciencia(ct);
         restante = total;
         paciencia.setProgress(1.0);
         tempo.setText(formatar(restante));
 
+        if (ct.isChefe()) {
+            btnDispensar.setText("Não há como recusar Lúcifer");
+            btnDispensar.setDisable(true);
+        } else {
+            btnDispensar.setText(String.format("Dispensar demônio (multa R$ %.0f, -8 reputação)", GameState.getMulta()));
+        }
+
+        atualizar();
+
+        // O relógio só começa depois dos diálogos de apresentação
+        Platform.runLater(() -> {
+            if (primeiro) {
+                GameState.marcarEncontro(slug);
+                Dialogo.cena(ct.getDemonio(), "Primeiro encontro",
+                        Personagens.fala(ct.getDemonio(), Personagens.Situacao.PRIMEIRO_ENCONTRO));
+            }
+            if (chefe) {
+                Dialogo.cena(ct.getDemonio(), ct.isChefe() ? "O Contrato Final" : "Chefe intermediário",
+                        Narrativa.introChefe(ct.getDemonio(), ct.isChefe()) + "\n\n" + fala.getText());
+            }
+            iniciarRelogio();
+        });
+    }
+
+    private void iniciarRelogio() {
         relogio = new Timeline(new KeyFrame(Duration.seconds(1), e -> tick()));
         relogio.setCycleCount(Timeline.INDEFINITE);
         relogio.play();
-
-        atualizar();
     }
 
     private void ir(String tela) {
@@ -103,11 +131,16 @@ public class AtendimentoController {
         if (restante <= total / 4 && !paciencia.getStyleClass().contains("perigo")) {
             paciencia.getStyleClass().add("perigo");
         }
+        if (restante <= total / 4 && !avisouPressa) {
+            avisouPressa = true;
+            fala.setText(Personagens.fala(ct.getDemonio(), Personagens.Situacao.PEDIDO_ATRASADO));
+        }
         if (restante <= 0) {
             relogio.stop();
-            GameState.mudarDinheiro(-GameState.MULTA_DESISTENCIA);
-            GameState.setMensagem(String.format("%s perdeu a paciência e foi embora! Multa de R$ %.0f.", ct.getDemonio(), GameState.MULTA_DESISTENCIA));
-            voltarAoMercado();
+            double multa = GameState.registrarFalha(ct, true);
+            GameState.setFala(ct.getDemonio(), Personagens.fala(ct.getDemonio(), Personagens.Situacao.PEDIDO_ATRASADO));
+            GameState.setMensagem(String.format("%s perdeu a paciência e foi embora! Multa de R$ %.0f e -5 de reputação.", ct.getDemonio(), multa));
+            ir("mercado");
         }
     }
 
@@ -126,7 +159,7 @@ public class AtendimentoController {
                 if (falta > 0) tudoPronto = false;
 
                 Label nome = new Label(it.getQuantidade() + "x  " + it.getProdutoNome());
-                nome.setMinWidth(300);
+                nome.setMinWidth(280);
                 nome.getStyleClass().add("item-nome");
                 Label status = new Label(falta == 0
                         ? "Estoque: " + tem + "  (OK)"
@@ -134,18 +167,23 @@ public class AtendimentoController {
                 status.setMinWidth(150);
                 status.getStyleClass().add(falta == 0 ? "item-ok" : "item-falta");
 
-                HBox linha = new HBox(12, nome, status);
+                HBox linha = new HBox(12, Icones.produto(it.getProdutoNome(), it.getCategoria(), 36), nome, status);
                 linha.setAlignment(Pos.CENTER_LEFT);
                 linha.getStyleClass().add("linha-item");
 
-                if (p != null) {
-                    Button mais = new Button(String.format("+1  (R$ %.0f)", p.getPreco()));
-                    mais.setOnAction(e -> comprar(p, 1));
-                    linha.getChildren().add(mais);
-                    if (falta > 1) {
-                        Button todos = new Button(String.format("Comprar %d  (R$ %.0f)", falta, falta * p.getPreco()));
-                        todos.setOnAction(e -> comprar(p, falta));
-                        linha.getChildren().add(todos);
+                if (p != null && falta > 0) {
+                    final double unit = Loja.preco(p);
+                    if (unit < 0) {
+                        linha.getChildren().add(new Label("Fornecedor bloqueado"));
+                    } else {
+                        Button mais = new Button(String.format("+1  (R$ %.0f)", unit));
+                        mais.setOnAction(e -> comprar(p, 1));
+                        linha.getChildren().add(mais);
+                        if (falta > 1) {
+                            Button todos = new Button(String.format("Comprar %d  (R$ %.0f)", falta, falta * unit));
+                            todos.setOnAction(e -> comprar(p, falta));
+                            linha.getChildren().add(todos);
+                        }
                     }
                 }
                 itensBox.getChildren().add(linha);
@@ -169,43 +207,66 @@ public class AtendimentoController {
                 atualizar();
                 return;
             }
-            relogio.stop();
-            double ganho = ct.getRecompensa() * (1 + GameState.getBonusLucro() / 100.0);
-            GameState.mudarDinheiro(ganho - GameState.CUSTO_ENTREGA);
-            GameState.somarBonusLucro(ct.getBonusRecompensa());
-            GameState.registrarEntrega();
-            try {
-                new PedidoDAO().registrar(GameState.getPartidaId(), ct.getId());
-            } catch (Exception ignorada) {
-                System.err.println("Pedido não registrado: " + ignorada.getMessage());
+            if (relogio != null) relogio.stop();
+            boolean rapido = restante >= total / 2;
+            GameState.ResultadoEntrega r = GameState.concluirEntrega(ct, rapido);
+            if (ct.getId() > 0) {
+                try {
+                    new PedidoDAO().registrar(GameState.getPartidaId(), ct.getId());
+                } catch (Exception ignorada) {
+                    System.err.println("Pedido não registrado: " + ignorada.getMessage());
+                }
             }
 
             if (ct.isChefe()) {
-                GameState.terminar(true, String.format("Lúcifer assinou o contrato final e reconheceu o seu mercado como o maior do Inferno! Você recebeu R$ %.2f.", ganho));
-                ir("fim");
+                finalLucifer(r);
                 return;
             }
-            GameState.setMensagem(String.format("%s ficou satisfeito! Você recebeu R$ %.2f (aluguel de R$ %.0f já descontado).",
-                    ct.getDemonio(), ganho, GameState.CUSTO_ENTREGA));
-            voltarAoMercado();
+
+            String falaDemonio = Personagens.fala(ct.getDemonio(), Personagens.Situacao.PEDIDO_ENTREGUE);
+            GameState.setFala(ct.getDemonio(), falaDemonio);
+            StringBuilder msg = new StringBuilder(String.format("Contrato de %s concluído! Pagamento R$ %.0f", ct.getDemonio(), r.pagamento));
+            if (r.extra > 0) msg.append(String.format(" + R$ %.0f de ouro alquímico", r.extra));
+            msg.append(String.format(" (aluguel -R$ %.0f", r.aluguel));
+            if (r.salarios > 0) msg.append(String.format(", salários -R$ %.0f", r.salarios));
+            msg.append(String.format("). Reputação +%d%s.", r.repGanha, rapido ? " (atendimento rápido)" : ""));
+
+            List<String> recusados = GameState.getRecusados();
+            if (!ct.isEspecial() && recusados != null && !recusados.isEmpty()) {
+                String rec = recusados.get(0);
+                msg.append("\n").append(rec).append(" (contrato recusado): \"")
+                   .append(Personagens.fala(rec, Personagens.Situacao.CONTRATO_RECUSADO)).append("\"");
+            }
+            GameState.setMensagem(msg.toString());
+            GameState.setRecusados(new java.util.ArrayList<String>());
+
+            if (ct.isChefeMenor()) {
+                GameState.enfileirarCena(new Cena(ct.getDemonio(), "Prova superada",
+                        falaDemonio + "\n\nVocê passou no meu teste, " + GameState.getNome() + ". O Inferno já sabe o seu nome."));
+            }
+            ir("mercado");
         } catch (Exception e) {
             mensagem.setText("Erro ao entregar: " + e.getMessage());
         }
     }
 
-    @FXML private void desistir() {
-        if (relogio != null) relogio.stop();
-        GameState.mudarDinheiro(-GameState.MULTA_DESISTENCIA);
-        GameState.setMensagem(String.format("Você dispensou %s. Multa de R$ %.0f.", ct.getDemonio(), GameState.MULTA_DESISTENCIA));
-        voltarAoMercado();
+    /** Cena final com Lúcifer: o final depende das decisões e dos resultados da partida. */
+    private void finalLucifer(GameState.ResultadoEntrega r) {
+        int escolha = Dialogo.mostrar("Lúcifer", "O Contrato Final", Finais.falaLucifer(), Finais.opcoes());
+        Finais.Tipo tipo = Finais.resolver(escolha);
+        String texto = Finais.epilogo(tipo, r.pagamento);
+        if (escolha == 0 && tipo == Finais.Tipo.SERVO) texto = Finais.motivoNegado() + "\n\n" + texto;
+        Conquistas.registrarFinal(tipo);
+        Conquistas.verificar();
+        GameState.terminar(tipo, texto);
+        ir("fim");
     }
 
-    private void voltarAoMercado() {
-        if (GameState.getDinheiro() < 0) {
-            GameState.terminar(false, "Seu dinheiro ficou negativo. O Inferno cobra caro de quem falha.");
-            ir("fim");
-        } else {
-            ir("mercado");
-        }
+    @FXML private void desistir() {
+        if (relogio != null) relogio.stop();
+        double multa = GameState.registrarFalha(ct, false);
+        GameState.setFala(ct.getDemonio(), Personagens.fala(ct.getDemonio(), Personagens.Situacao.CONTRATO_RECUSADO));
+        GameState.setMensagem(String.format("Você dispensou %s. Multa de R$ %.0f e -8 de reputação.", ct.getDemonio(), multa));
+        ir("mercado");
     }
 }
