@@ -17,13 +17,13 @@ public class Narrativa {
 
     public static List<CenaIntro> introducao() {
         List<CenaIntro> l = new ArrayList<>();
-        l.add(new CenaIntro("images/fundo_criacao.png", null, "O Fim",
+        l.add(new CenaIntro("images/intro_01_morte.png", null, "O Fim",
             "Tudo escureceu. Quando você abriu os olhos, o ar cheirava a enxofre e o chão estava quente demais para ser um sonho.\n\nVocê estava morto."));
-        l.add(new CenaIntro("images/fundo_menu.png", null, "O Inferno",
+        l.add(new CenaIntro("images/intro_02_inferno.png", null, "O Inferno",
             "O Inferno não era o caos que você imaginava. Havia ruas, lojas, mercados, comerciantes e fornecedores.\n\nE demônios. Muitos demônios, todos com vontade de comprar."));
-        l.add(new CenaIntro("images/fundo_comojogar.png", null, "A Crise",
+        l.add(new CenaIntro("images/intro_03_crise.png", null, "A Crise",
             "Mas o comércio infernal passava por uma crise: prateleiras vazias, preços descontrolados e clientes furiosos.\n\nLúcifer, entediado, tomou uma decisão inédita: permitir que algumas almas administrassem estabelecimentos."));
-        l.add(new CenaIntro("images/fundo_criacao.png", "Belzebu", "A Proposta",
+        l.add(new CenaIntro("images/intro_04_proposta.png", "Belzebu", "A Proposta",
             "Um demônio misterioso se aproximou, sorrindo demais.\n\n\"Gostaria de abrir o seu próprio mercado, alma? Tenho um contrato... perfeito para você.\""));
         l.add(new CenaIntro("images/fundo_menu.png", null, "O Contrato",
             "Você aceitou. Um pergaminho brilhou em suas mãos.\n\nDesenvolver o mercado, conquistar reputação, ganhar dinheiro, cumprir contratos... e, quem sabe, conquistar a sua liberdade."));
