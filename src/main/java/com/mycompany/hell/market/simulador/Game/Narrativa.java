@@ -25,9 +25,9 @@ public class Narrativa {
             "Mas o comércio infernal passava por uma crise: prateleiras vazias, preços descontrolados e clientes furiosos.\n\nLúcifer, entediado, tomou uma decisão inédita: permitir que algumas almas administrassem estabelecimentos."));
         l.add(new CenaIntro("images/intro_04_proposta.png", "Belzebu", "A Proposta",
             "Um demônio misterioso se aproximou, sorrindo demais.\n\n\"Gostaria de abrir o seu próprio mercado, alma? Tenho um contrato... perfeito para você.\""));
-        l.add(new CenaIntro("images/fundo_menu.png", null, "O Contrato",
+        l.add(new CenaIntro("images/intro_05_contrato.png", null, "O Contrato",
             "Você aceitou. Um pergaminho brilhou em suas mãos.\n\nDesenvolver o mercado, conquistar reputação, ganhar dinheiro, cumprir contratos... e, quem sabe, conquistar a sua liberdade."));
-        l.add(new CenaIntro("images/fundo_criacao.png", "Belzebu", "A Letra Miúda",
+        l.add(new CenaIntro("images/intro_06_letra_miuda.png", null, "A Letra Miúda",
             "A tinta ainda estava quente quando você percebeu: não havia cláusula de saída. Só uma dívida e um nome.\n\nO seu."));
         return l;
     }
