@@ -11,7 +11,7 @@ import java.sql.SQLException;
 public class Conexao {
     private static final String URL = "jdbc:postgresql://localhost:5432/hell_market_simulator";
     private static final String USUARIO = "postgres";
-    private static final String SENHA = "aura"; 
+    private static final String SENHA = "postgresql"; 
 
     public static Connection conectar() throws SQLException {
         return DriverManager.getConnection(URL, USUARIO, SENHA);
