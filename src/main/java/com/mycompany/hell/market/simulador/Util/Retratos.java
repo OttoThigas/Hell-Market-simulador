@@ -1,7 +1,11 @@
 package com.mycompany.hell.market.simulador.Util;
 
 import com.mycompany.hell.market.simulador.Game.Personagens;
+import javafx.geometry.Pos;
 import javafx.scene.Node;
+import javafx.scene.control.Label;
+import javafx.scene.layout.VBox;
+import javafx.scene.effect.DropShadow;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.image.Image;
@@ -32,7 +36,7 @@ public class Retratos {
         if (img != null) {
             ImageView v = new ImageView(img);
             v.setPreserveRatio(true);
-            v.setSmooth(false);
+            v.setSmooth(img.getWidth() > largura);
             v.setFitWidth(largura - 6);
             v.setFitHeight(altura - 6);
             conteudo = v;
@@ -41,6 +45,25 @@ public class Retratos {
         }
         sp.getChildren().add(conteudo);
         return sp;
+    }
+
+    /** Retrato grande com moldura dourada e uma placa com o nome e o titulo do personagem (usado nas cenas da historia). */
+    public static VBox comNome(String nome, double tamanho) {
+        StackPane ret = criar(nome, tamanho, tamanho);
+        ret.getStyleClass().add("retrato-destaque");
+        ret.setEffect(new DropShadow(28, Color.web("#000000", 0.85)));
+        Personagens.Perfil p = Personagens.de(nome);
+        Label placa = new Label(p.nome.toUpperCase());
+        placa.getStyleClass().add("placa-nome");
+        placa.setMaxWidth(tamanho);
+        Label titulo = new Label(p.titulo);
+        titulo.getStyleClass().add("placa-titulo");
+        titulo.setMaxWidth(tamanho);
+        VBox v = new VBox(0, ret, placa, titulo);
+        v.setAlignment(Pos.CENTER);
+        v.setMaxWidth(tamanho);
+        v.setMaxHeight(VBox.USE_PREF_SIZE);
+        return v;
     }
 
     private static Canvas desenhar(String nome, double w, double h) {

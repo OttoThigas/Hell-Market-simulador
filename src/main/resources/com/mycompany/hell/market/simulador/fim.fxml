@@ -1,21 +1,35 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?import javafx.geometry.Insets?>
+<?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.control.*?>
-<StackPane xmlns="http://javafx.com/javafx/13" xmlns:fx="http://javafx.com/fxml/1"
+<StackPane fx:id="raiz" xmlns="http://javafx.com/javafx/13" xmlns:fx="http://javafx.com/fxml/1"
            fx:controller="com.mycompany.hell.market.simulador.Controller.FimController">
-    <VBox alignment="CENTER" spacing="16" maxWidth="860">
-        <padding><Insets top="30" right="60" bottom="30" left="60"/></padding>
-        <Label fx:id="titulo" styleClass="titulo-grande" wrapText="true"/>
-        <Label fx:id="subtitulo" styleClass="subtitulo"/>
-        <Label fx:id="texto" wrapText="true" maxWidth="760" styleClass="fala"/>
-        <Label fx:id="estatisticas" styleClass="saldo" wrapText="true"/>
-        <Label fx:id="conquistas" styleClass="aviso" wrapText="true"/>
-        <HBox spacing="14" alignment="CENTER">
-            <Button text="Jogar de novo" onAction="#jogarDeNovo"/>
-            <Button text="Menu principal" onAction="#menu"/>
-        </HBox>
-    </VBox>
+    <ImageView fx:id="fundo" managed="false"/>
+    <Region styleClass="vinheta-fim" mouseTransparent="true"/>
+    <ScrollPane fitToWidth="true" hbarPolicy="NEVER" styleClass="scroll-transparente">
+        <StackPane>
+            <VBox alignment="TOP_CENTER" spacing="14" maxWidth="1000">
+                <padding><Insets top="22" right="40" bottom="26" left="40"/></padding>
+                <Label fx:id="titulo" styleClass="titulo-fim" wrapText="true" textAlignment="CENTER"/>
+                <Label fx:id="subtitulo" styleClass="subtitulo-fim" wrapText="true" textAlignment="CENTER"/>
+                <StackPane fx:id="molduraArte" styleClass="moldura-arte" maxWidth="-Infinity">
+                    <ImageView fx:id="arte" preserveRatio="true" smooth="true"/>
+                </StackPane>
+                <VBox styleClass="painel-fim" spacing="10">
+                    <padding><Insets top="16" right="26" bottom="16" left="26"/></padding>
+                    <Label fx:id="texto" wrapText="true" styleClass="texto-fim" maxWidth="Infinity"/>
+                </VBox>
+                <Label fx:id="estatisticas" styleClass="saldo" wrapText="true" textAlignment="CENTER"/>
+                <Label fx:id="conquistas" styleClass="aviso" wrapText="true" textAlignment="CENTER"/>
+                <HBox spacing="14" alignment="CENTER">
+                    <Button text="Jogar de novo" onAction="#jogarDeNovo"/>
+                    <Button text="Menu principal" onAction="#menu"/>
+                </HBox>
+            </VBox>
+        </StackPane>
+    </ScrollPane>
 </StackPane>

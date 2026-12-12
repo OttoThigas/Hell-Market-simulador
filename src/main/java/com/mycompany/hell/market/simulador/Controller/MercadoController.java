@@ -181,7 +181,7 @@ public class MercadoController {
 
         // fala de demônio + recados
         if (falaFixa != null) {
-            HBox f = Ui.caixaH(12, Retratos.criar(falaFixa[0], 56, 68), Ui.texto(falaFixa[0] + ": \"" + falaFixa[1] + "\"", "fala"));
+            HBox f = Ui.caixaH(12, Retratos.criar(falaFixa[0], 64, 64), Ui.texto(falaFixa[0] + ": \"" + falaFixa[1] + "\"", "fala"));
             HBox.setHgrow(f.getChildren().get(1), Priority.ALWAYS);
             cabecalho.getChildren().add(f);
         }
@@ -263,7 +263,7 @@ public class MercadoController {
         HBox.setHgrow(info, Priority.ALWAYS);
 
         Button aceitar = Ui.botao(c.isChefe() ? "Enfrentar Lúcifer" : "Aceitar contrato", () -> aceitar(c));
-        card.getChildren().addAll(Retratos.criar(c.getDemonio(), 92, 112), info, aceitar);
+        card.getChildren().addAll(Retratos.criar(c.getDemonio(), 104, 104), info, aceitar);
         return card;
     }
 

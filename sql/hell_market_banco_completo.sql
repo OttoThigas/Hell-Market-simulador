@@ -1,13 +1,6 @@
 -- ============================================================
 -- HELL MARKET SIMULATOR - banco de dados COMPLETO (PostgreSQL) - versão 2
 -- Banco: hell_market_simulator
---
--- Serve para os dois casos:
---  * banco novo/vazio       -> cria tudo do zero
---  * banco que você já tem  -> não apaga nada, só adiciona/atualiza
--- Pode rodar várias vezes sem duplicar dados.
--- Execute o script INTEIRO de uma vez (F5 no pgAdmin).
--- ============================================================
 
 
 -- ------------------------------------------------------------
@@ -95,28 +88,53 @@ ALTER TABLE upgrades ADD COLUMN IF NOT EXISTS valor NUMERIC DEFAULT 0;
 INSERT INTO produtos(nome, categoria, preco)
 SELECT v.nome, v.cat, v.preco
 FROM (VALUES
-  ('Tridente de Ferro Infernal',          'Armamentos', 40),
-  ('Água do Mal',                         'Armamentos', 25),
-  ('Chicote Espinho de Metal de Sangue',  'Armamentos', 45),
-  ('Escudo de Leviatã',                   'Armamentos', 60),
-  ('Machado de Ossos',                    'Armamentos', 50),
-  ('Cabeça de Bode',                      'Ritual',     35),
-  ('Vela Escura',                         'Ritual',     15),
-  ('Cruz Invertida',                      'Ritual',     40),
-  ('Lágrimas de Inocentes',               'Ritual',     55),
-  ('Sangue de Pentagrama',                'Ritual',     45),
-  ('Altar Demoníaco',                     'Ritual',    120),
-  ('Poção da Juventude Eterna',           'Pacto',      90),
-  ('Especiaria da Gula',                  'Pacto',      70),
-  ('Poção de Ano de Vida',                'Pacto',     100),
-  ('Poção da Obsessão',                   'Pacto',      80),
+  ('Tridente de Ferro Infernal',          'Armamentos', 55),
+  ('Água do Mal',                         'Armamentos', 35),
+  ('Chicote Espinho de Metal de Sangue',  'Armamentos', 60),
+  ('Escudo de Leviatã',                   'Armamentos', 80),
+  ('Machado de Ossos',                    'Armamentos', 70),
+  ('Cabeça de Bode',                      'Ritual',     50),
+  ('Vela Escura',                         'Ritual',     22),
+  ('Cruz Invertida',                      'Ritual',     55),
+  ('Lágrimas de Inocentes',               'Ritual',     75),
+  ('Sangue de Pentagrama',                'Ritual',     60),
+  ('Altar Demoníaco',                     'Ritual',    160),
+  ('Poção da Juventude Eterna',           'Pacto',      120),
+  ('Especiaria da Gula',                  'Pacto',      95),
+  ('Poção de Ano de Vida',                'Pacto',     135),
+  ('Poção da Obsessão',                   'Pacto',      105),
   -- NOVOS: Lendários (só o Contrabandista de Mammon vende; liberado com reputação ou na etapa 3)
-  ('Chama Eterna',                        'Lendário',  150),
-  ('Coroa de Espinhos Negros',            'Lendário',  220),
-  ('Essência do Abismo',                  'Lendário',  180),
-  ('Grimório Proibido',                   'Lendário',  260)
+  ('Chama Eterna',                        'Lendário',  200),
+  ('Coroa de Espinhos Negros',            'Lendário',  290),
+  ('Essência do Abismo',                  'Lendário',  240),
+  ('Grimório Proibido',                   'Lendário',  340)
 ) AS v(nome, cat, preco)
 WHERE NOT EXISTS (SELECT 1 FROM produtos p WHERE lower(p.nome) = lower(v.nome));
+
+-- Rebalanceamento: atualiza o preco base de quem ja existia (rodar de novo reajusta o banco antigo)
+UPDATE produtos p SET preco = v.preco
+FROM (VALUES
+  ('Tridente de Ferro Infernal', 55),
+  ('Água do Mal', 35),
+  ('Chicote Espinho de Metal de Sangue', 60),
+  ('Escudo de Leviatã', 80),
+  ('Machado de Ossos', 70),
+  ('Cabeça de Bode', 50),
+  ('Vela Escura', 22),
+  ('Cruz Invertida', 55),
+  ('Lágrimas de Inocentes', 75),
+  ('Sangue de Pentagrama', 60),
+  ('Altar Demoníaco', 160),
+  ('Poção da Juventude Eterna', 120),
+  ('Especiaria da Gula', 95),
+  ('Poção de Ano de Vida', 135),
+  ('Poção da Obsessão', 105),
+  ('Chama Eterna', 200),
+  ('Coroa de Espinhos Negros', 290),
+  ('Essência do Abismo', 240),
+  ('Grimório Proibido', 340)
+) AS v(nome, preco)
+WHERE lower(p.nome) = lower(v.nome);
 
 INSERT INTO estoque(produto_id, quantidade)
 SELECT id, 1 FROM produtos
@@ -143,30 +161,30 @@ CREATE TEMP TABLE tmp_itens (
 
 INSERT INTO tmp_contratos VALUES
   -- ETAPA 1: Pequeno Comerciante
-  ('Mamon',        'Armar a guarda do cofre',                   180, 'Normal',      0,  1),
-  ('Asmodeu',      'Armar os guardas do harém',                 130, 'Normal',     10,  1),
-  ('Belzebu',      'Iluminar o banquete',                       120, 'Normal',      0,  2),
-  ('Belial',       'Iluminar a cerimônia',                       80, 'Normal',     10,  2),
+  ('Mamon', 'Armar a guarda do cofre', 190, 'Normal', 0, 1),
+  ('Asmodeu', 'Armar os guardas do harém', 150, 'Normal', 5, 1),
+  ('Belzebu', 'Iluminar o banquete', 130, 'Normal', 0, 2),
+  ('Belial', 'Iluminar a cerimônia', 105, 'Normal', 5, 2),
   -- ETAPA 2: Comerciante Reconhecido
-  ('Baal',         'Decorar o salão do trono',                  200, 'Normal',      0,  3),
-  ('Astaroth',     'Decorar a biblioteca proibida',             145, 'Normal',     10,  3),
-  ('Leviatã',      'Reforçar as muralhas',                      380, 'Difícil',     0,  4),
-  ('Behemoth',     'Reforçar a arena',                          290, 'Difícil',    10,  4),
-  ('Azazel',       'PROVA DO FISCAL: armar o exército',         540, 'Chefe Menor', 5,  5),
+  ('Baal', 'Decorar o salão do trono', 225, 'Normal', 0, 3),
+  ('Astaroth', 'Decorar a biblioteca proibida', 175, 'Normal', 5, 3),
+  ('Leviatã', 'Reforçar as muralhas', 430, 'Difícil', 0, 4),
+  ('Behemoth', 'Reforçar a arena', 350, 'Difícil', 5, 4),
+  ('Azazel', 'PROVA DO FISCAL: armar o exército', 650, 'Chefe Menor', 3, 5),
   -- ETAPA 3: Magnata Infernal
-  ('Lilith',       'Banquete da eternidade',                    500, 'Difícil',     0,  6),
-  ('Asmodeu',      'Presente para a corte',                     380, 'Difícil',    15,  6),
-  ('Abaddon',      'Festa sem fim',                             580, 'Difícil',     0,  7),
-  ('Mefistófeles', 'Degustação maldita',                        440, 'Difícil',    15,  7),
-  ('Leviatã',      'PROVA DO ORGULHO: muralhas de Leviatã',     650, 'Chefe Menor', 5,  8),
+  ('Lilith', 'Banquete da eternidade', 465, 'Difícil', 0, 6),
+  ('Asmodeu', 'Presente para a corte', 375, 'Difícil', 8, 6),
+  ('Abaddon', 'Festa sem fim', 540, 'Difícil', 0, 7),
+  ('Mefistófeles', 'Degustação maldita', 435, 'Difícil', 8, 7),
+  ('Leviatã', 'PROVA DO ORGULHO: muralhas de Leviatã', 640, 'Chefe Menor', 3, 8),
   -- ETAPA 4: Senhor do Comércio (produtos Lendários)
-  ('Baal',         'Relíquias do trono',                        830, 'Difícil',     0,  9),
-  ('Belzebu',      'Banquete do Senhor das Moscas',             680, 'Difícil',    20,  9),
-  ('Mamon',        'O cofre eterno',                            880, 'Difícil',     0, 10),
-  ('Lilith',       'Obsessão eterna',                           680, 'Difícil',    20, 10),
-  ('Belzebu',      'A COBRANÇA FINAL: pacto de Belzebu',       1150, 'Chefe Menor', 5, 11),
+  ('Baal', 'Relíquias do trono', 805, 'Difícil', 0, 9),
+  ('Belzebu', 'Banquete do Senhor das Moscas', 665, 'Difícil', 10, 9),
+  ('Mamon', 'O cofre eterno', 875, 'Difícil', 0, 10),
+  ('Lilith', 'Obsessão eterna', 700, 'Difícil', 10, 10),
+  ('Belzebu', 'A COBRANÇA FINAL: pacto de Belzebu', 1190, 'Chefe Menor', 3, 11),
   -- ETAPA 5: Desafio de Lúcifer
-  ('Lúcifer',      'CONTRATO FINAL: anos de vida para o trono', 3500, 'Chefe',      0, 99);
+  ('Lúcifer', 'CONTRATO FINAL: anos de vida para o trono', 4080, 'Chefe', 0, 99);
 
 INSERT INTO tmp_itens VALUES
   ('Mamon',        'Armar a guarda do cofre',          'Tridente de Ferro Infernal', 2),
@@ -213,10 +231,10 @@ INSERT INTO tmp_itens VALUES
   ('Belzebu',      'A COBRANÇA FINAL: pacto de Belzebu','Essência do Abismo', 1),
   ('Belzebu',      'A COBRANÇA FINAL: pacto de Belzebu','Poção da Juventude Eterna', 3),
 
-  ('Lúcifer',      'CONTRATO FINAL: anos de vida para o trono', 'Poção de Ano de Vida', 5),
-  ('Lúcifer',      'CONTRATO FINAL: anos de vida para o trono', 'Altar Demoníaco', 2),
+  ('Lúcifer',      'CONTRATO FINAL: anos de vida para o trono', 'Poção de Ano de Vida', 7),
+  ('Lúcifer',      'CONTRATO FINAL: anos de vida para o trono', 'Altar Demoníaco', 3),
   ('Lúcifer',      'CONTRATO FINAL: anos de vida para o trono', 'Lágrimas de Inocentes', 3),
-  ('Lúcifer',      'CONTRATO FINAL: anos de vida para o trono', 'Chama Eterna', 1);
+  ('Lúcifer',      'CONTRATO FINAL: anos de vida para o trono', 'Chama Eterna', 2);
 
 -- Esconde contratos de teste antigos (os que não têm grupo). Não apaga nada.
 UPDATE contratos SET concluido = TRUE WHERE grupo IS NULL;
@@ -265,29 +283,22 @@ SELECT c.id, p.id, t.qtd
  WHERE NOT EXISTS (SELECT 1 FROM contrato_itens ci WHERE ci.contrato_id = c.id AND ci.produto_id = p.id);
 
 
--- ------------------------------------------------------------
--- 5) UPGRADES
---    tipo LUCRO      -> valor = % a mais em toda recompensa
---    tipo PACIENCIA  -> valor = segundos a mais de paciência dos demônios
---    tipo CAPACIDADE -> valor = unidades a mais por produto no estoque
--- ------------------------------------------------------------
-
 DROP TABLE IF EXISTS tmp_upgrades;
 CREATE TEMP TABLE tmp_upgrades (
     nome TEXT, descricao TEXT, custo NUMERIC, tipo TEXT, valor NUMERIC
 );
 
 INSERT INTO tmp_upgrades VALUES
-  ('Balcão Reforçado',          'Demônios pagam melhor por atendimento rápido', 100, 'LUCRO',      10),
-  ('Placa em Chamas',           'Mais fama no inferno, mais gorjeta',           180, 'LUCRO',      15),
-  ('Selo de Belzebu',           'Parceria oficial com o Senhor das Moscas',     300, 'LUCRO',      25),
-  ('Ampulheta Maldita',         'O tempo passa mais devagar para os clientes',  120, 'PACIENCIA',  30),
-  ('Ampulheta Eterna',          'Demônios esperam muito mais',                  250, 'PACIENCIA',  45),
-  ('Prateleiras Infernais',     'Cabe mais produto no estoque',                 150, 'CAPACIDADE',  5),
+  ('Balcão Reforçado', 'Demônios pagam melhor por atendimento rápido', 120, 'LUCRO', 5),
+  ('Placa em Chamas', 'Mais fama no inferno, mais gorjeta', 220, 'LUCRO', 8),
+  ('Selo de Belzebu', 'Parceria oficial com o Senhor das Moscas', 380, 'LUCRO', 12),
+  ('Ampulheta Maldita', 'O tempo passa mais devagar para os clientes', 150, 'PACIENCIA', 30),
+  ('Ampulheta Eterna', 'Demônios esperam muito mais', 300, 'PACIENCIA', 45),
+  ('Prateleiras Infernais', 'Cabe mais produto no estoque', 200, 'CAPACIDADE', 5),
   -- novos (fim de jogo, caros de propósito: você não consegue comprar tudo)
-  ('Cofre Blindado',            'Lucro de verdade para quem já é grande',       450, 'LUCRO',      20),
-  ('Prateleiras Abissais',      'Um depósito sem fundo',                        400, 'CAPACIDADE',  5),
-  ('Ampulheta do Tempo Parado', 'Quase parar o tempo para os demônios',         500, 'PACIENCIA',  60);
+  ('Cofre Blindado', 'Lucro de verdade para quem já é grande', 600, 'LUCRO', 10),
+  ('Prateleiras Abissais', 'Um depósito sem fundo', 500, 'CAPACIDADE', 5),
+  ('Ampulheta do Tempo Parado', 'Quase parar o tempo para os demônios', 600, 'PACIENCIA', 60);
 
 UPDATE upgrades u
    SET descricao = t.descricao, custo = t.custo, tipo = t.tipo, valor = t.valor

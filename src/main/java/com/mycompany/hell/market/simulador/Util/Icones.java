@@ -14,7 +14,7 @@ public class Icones {
         if (img != null) {
             ImageView v = new ImageView(img);
             v.setPreserveRatio(true);
-            v.setSmooth(false);
+            v.setSmooth(true);
             v.setFitWidth(tamanho);
             v.setFitHeight(tamanho);
             StackPane sp = new StackPane(v);

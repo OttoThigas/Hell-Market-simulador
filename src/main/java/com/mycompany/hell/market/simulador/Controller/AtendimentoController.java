@@ -67,7 +67,7 @@ public class AtendimentoController {
         demonioNome.setText(ct.getDemonio());
         dificuldade.setText("[" + ct.getDificuldade() + "]");
         perfilInfo.setText(pf.titulo + "  -  " + pf.personalidade);
-        retratoBox.getChildren().add(Retratos.criar(ct.getDemonio(), 270, 330));
+        retratoBox.getChildren().add(Retratos.criar(ct.getDemonio(), 276, 276));
 
         double ganho = GameState.calcularPagamento(ct);
         String premio = String.format("Pagamento: R$ %.0f", ganho);

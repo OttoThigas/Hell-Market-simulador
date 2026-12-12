@@ -23,9 +23,9 @@ import java.util.Set;
  */
 public class GameState {
     // ---- Regras do jogo (mude aqui para balancear) ----
-    public static final double DINHEIRO_INICIAL = 500.0;
-    public static final double DIVIDA_INICIAL = 600.0;
-    public static final double PARCELA_DIVIDA = 100.0;
+    public static final double DINHEIRO_INICIAL = 400.0;
+    public static final double DIVIDA_INICIAL = 900.0;
+    public static final double PARCELA_DIVIDA = 120.0;
     public static final int CAPACIDADE_BASE = 10;
     public static final int EMPRESTIMOS_MAX = 2;
     public static final double EMPRESTIMO_VALOR = 200.0;
@@ -33,10 +33,10 @@ public class GameState {
     public static final int REP_MAX = 100;
     public static final Random RNG = new Random();
 
-    private static final double[] ALUGUEL = {0, 20, 30, 40, 55, 70};
-    private static final double[] MULTA = {0, 25, 40, 60, 80, 100};
-    private static final int[] PACIENCIA = {0, 90, 80, 70, 60, 60};
-    private static final double[] EXP_CUSTO = {0, 250, 450, 700};
+    private static final double[] ALUGUEL = {0, 35, 55, 80, 110, 140};
+    private static final double[] MULTA = {0, 35, 60, 90, 120, 160};
+    private static final int[] PACIENCIA = {0, 80, 70, 60, 50, 50};
+    private static final double[] EXP_CUSTO = {0, 350, 650, 1000};
     private static final int[] EXP_ETAPA = {0, 2, 3, 4};
     public static final int EXP_MAX = 3;
 
@@ -198,7 +198,7 @@ public class GameState {
 
     public static int getPaciencia(contrato ct) {
         int base = PACIENCIA[etapa];
-        if (ct != null && ct.isChefe()) base = 100 + 40;
+        if (ct != null && ct.isChefe()) base = 120;
         else if (ct != null && ct.isChefeMenor()) base += 30;
         return base + pacienciaExtra + pacienciaDeHabilidades() + pacienciaDeFuncionarios();
     }

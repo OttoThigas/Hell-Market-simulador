@@ -8,15 +8,17 @@ import java.util.List;
 public class Finais {
 
     public enum Tipo {
-        IMPERADOR("FINAL_IMPERADOR", "FINAL DO IMPERADOR"),
-        SERVO("FINAL_SERVO", "FINAL DO SERVO"),
-        TRAIDOR("FINAL_TRAIDOR", "FINAL DO TRAIDOR"),
-        FALENCIA("FALIU", "FALÊNCIA!");
+        IMPERADOR("FINAL_IMPERADOR", "FINAL DO IMPERADOR", "images/finais/final_imperador.png"),
+        SERVO("FINAL_SERVO", "FINAL DO SERVO", "images/finais/final_servo.png"),
+        TRAIDOR("FINAL_TRAIDOR", "FINAL DO TRAIDOR", "images/finais/final_traidor.png"),
+        FALENCIA("FALIU", "FALÊNCIA!", "images/finais/final_falencia.png");
 
-        private final String status, titulo;
-        Tipo(String status, String titulo) { this.status = status; this.titulo = titulo; }
+        private final String status, titulo, arte;
+        Tipo(String status, String titulo, String arte) { this.status = status; this.titulo = titulo; this.arte = arte; }
         public String status() { return status; }
         public String titulo() { return titulo; }
+        /** Caminho da arte do final (em resources/.../images/finais). */
+        public String arte() { return arte; }
     }
 
     public static final int REP_IMPERADOR = 60;

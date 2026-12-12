@@ -11,6 +11,8 @@ import javafx.geometry.Insets;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
@@ -52,9 +54,23 @@ public class Dialogo {
         j.botoes.setPrefWidth(480);
 
         VBox direita = new VBox(10, j.titulo, j.pers, j.texto, j.botoes);
-        HBox raiz = new HBox(18, Retratos.criar(personagem, 200, 250), direita);
+        HBox corpo = new HBox(18, Retratos.criar(personagem, 220, 220), direita);
+        corpo.setPadding(new Insets(20));
+        VBox raiz = new VBox(corpo);
         raiz.getStyleClass().add("dialogo-raiz");
-        raiz.setPadding(new Insets(20));
+        // cenas do Lucifer ganham a arte do salao do trono no topo
+        if (Texto.slug(personagem).equals("lucifer")) {
+            Image banner = Imagens.carregar("images/finais/cena_lucifer.png");
+            if (banner != null) {
+                ImageView bv = new ImageView(banner);
+                bv.setPreserveRatio(true);
+                bv.setSmooth(true);
+                bv.setFitWidth(740);
+                bv.setStyle("-fx-effect: dropshadow(gaussian, #000000, 12, 0.5, 0, 4);");
+                VBox.setMargin(bv, new Insets(3, 3, 0, 3));
+                raiz.getChildren().add(0, bv);
+            }
+        }
 
         Scene sc = new Scene(raiz);
         sc.getStylesheets().add(App.class.getResource("style.css").toExternalForm());

@@ -5,6 +5,9 @@ import java.net.URL;
 import java.util.HashMap;
 import java.util.Map;
 import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
+import javafx.geometry.Rectangle2D;
+import javafx.scene.layout.Region;
 import javafx.scene.image.PixelReader;
 import javafx.scene.image.WritableImage;
 
@@ -41,6 +44,42 @@ public class Imagens {
         }
         if (maxX < 0) return img;
         return new WritableImage(pr, minX, minY, maxX - minX + 1, maxY - minY + 1);
+    }
+
+    /**
+     * Mostra a imagem preenchendo toda a area (como "background-size: cover"): sem esticar,
+     * cortando so o excesso. Acompanha o redimensionamento da janela.
+     */
+    public static void cobrir(ImageView iv, Image img, Region area) {
+        iv.setPreserveRatio(false);
+        iv.setSmooth(true);
+        iv.setImage(img);
+        Runnable ajustar = () -> {
+            Image im = iv.getImage();
+            double w = area.getWidth(), h = area.getHeight();
+            if (im == null || w <= 0 || h <= 0) return;
+            iv.setFitWidth(w);
+            iv.setFitHeight(h);
+            double alvo = w / h, real = im.getWidth() / im.getHeight();
+            if (real > alvo) {
+                double vw = im.getHeight() * alvo;
+                iv.setViewport(new Rectangle2D((im.getWidth() - vw) / 2, 0, vw, im.getHeight()));
+            } else {
+                double vh = im.getWidth() / alvo;
+                iv.setViewport(new Rectangle2D(0, (im.getHeight() - vh) / 2, im.getWidth(), vh));
+            }
+        };
+        iv.getProperties().put("cobrir", ajustar);
+        area.widthProperty().addListener((o, a, b) -> ajustar.run());
+        area.heightProperty().addListener((o, a, b) -> ajustar.run());
+        ajustar.run();
+    }
+
+    /** Troca a imagem de um ImageView ja configurado com cobrir() (mantem o enquadramento). */
+    public static void trocarCobrindo(ImageView iv, Image img) {
+        iv.setImage(img);
+        Object r = iv.getProperties().get("cobrir");
+        if (r instanceof Runnable) ((Runnable) r).run();
     }
 
     /** "Mefistófeles" -> "mefistofeles" (nome do arquivo da arte do demônio). */
