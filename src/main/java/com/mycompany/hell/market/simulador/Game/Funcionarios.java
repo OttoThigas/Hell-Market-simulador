@@ -25,10 +25,10 @@ public class Funcionarios {
     private static final List<Func> TODOS = new ArrayList<>();
 
     static {
-        TODOS.add(new Func(DIABRETE, "Diabrete Carregador", "+3 de capacidade em cada prateleira.", 150, 10, 1));
-        TODOS.add(new Func(IMP, "Imp Atendente", "+12s de paciência dos demônios.", 180, 12, 1));
-        TODOS.add(new Func(SUCUBA, "Súcubo Contador", "+8% de pagamento em todos os contratos.", 300, 18, 2));
-        TODOS.add(new Func(CERBERO, "Cérbero Guarda", "Perdas e taxas de eventos 30% menores.", 340, 20, 2));
+        TODOS.add(new Func(DIABRETE, "Diabrete Carregador", "+3 de capacidade em cada prateleira.", 190, 12, 1));
+        TODOS.add(new Func(IMP, "Imp Atendente", "+6s no relógio de escolha dos contratos.", 225, 15, 1));
+        TODOS.add(new Func(SUCUBA, "Súcubo Contador", "+6% de pagamento em todos os contratos.", 375, 22, 2));
+        TODOS.add(new Func(CERBERO, "Cérbero Guarda", "Perdas e taxas de eventos 25% menores.", 425, 24, 2));
     }
 
     public static List<Func> todos() { return TODOS; }

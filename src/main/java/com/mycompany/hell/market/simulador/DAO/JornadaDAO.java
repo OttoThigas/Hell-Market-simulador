@@ -30,15 +30,15 @@ public class JornadaDAO {
         try(Connection c=Conexao.conectar(); Statement s=c.createStatement()){
             s.executeUpdate("UPDATE contratos SET concluido=false WHERE grupo IS NOT NULL");
             s.executeUpdate("UPDATE upgrades SET comprado=false");
-            s.executeUpdate("INSERT INTO estoque(produto_id,quantidade) SELECT id,1 FROM produtos ON CONFLICT (produto_id) DO UPDATE SET quantidade=1");
+            s.executeUpdate("INSERT INTO estoque(produto_id,quantidade) SELECT id,0 FROM produtos ON CONFLICT (produto_id) DO UPDATE SET quantidade=0");
             // produtos Lendários começam em 0: só aparecem com reputação/etapa e fornecedor especial
             s.executeUpdate("UPDATE estoque SET quantidade=0 WHERE produto_id IN (SELECT id FROM produtos WHERE categoria='Lendário')");
         }
     }
 
-    /** Bônus da especialização do personagem: +2 unidades de cada produto da categoria. */
+    /** Bônus da especialização do personagem: +1 unidade de cada produto da categoria (o resto do estoque começa zerado). */
     public void bonusInicial(String categoria) throws SQLException {
-        String sql="UPDATE estoque SET quantidade=quantidade+2 WHERE produto_id IN (SELECT id FROM produtos WHERE categoria=?)";
+        String sql="UPDATE estoque SET quantidade=quantidade+1 WHERE produto_id IN (SELECT id FROM produtos WHERE categoria=?)";
         try(Connection c=Conexao.conectar(); PreparedStatement s=c.prepareStatement(sql)){
             s.setString(1,categoria); s.executeUpdate();
         }

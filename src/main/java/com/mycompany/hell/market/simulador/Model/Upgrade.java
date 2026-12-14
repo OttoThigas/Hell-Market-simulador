@@ -30,7 +30,7 @@ public class Upgrade {
 
     public String efeito() {
         switch (tipo) {
-            case "PACIENCIA": return "+" + (int) valor + "s de paciência dos demônios";
+            case "PACIENCIA": return "+" + (int) valor + "s no relógio de escolha dos contratos";
             case "CAPACIDADE": return "+" + (int) valor + " de capacidade por produto";
             default: return "+" + (int) valor + "% de lucro nos contratos";
         }

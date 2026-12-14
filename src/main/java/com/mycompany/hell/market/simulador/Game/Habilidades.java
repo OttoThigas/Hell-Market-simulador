@@ -22,17 +22,17 @@ public class Habilidades {
     private static final List<Hab> TODAS = new ArrayList<>();
 
     static {
-        TODAS.add(new Hab("ARM_1", ARMEIRO, "Aço Maldito", "+20% de pagamento em contratos que pedem Armamentos.", 1, 1));
-        TODAS.add(new Hab("ARM_2", ARMEIRO, "Intimidação", "+15s de paciência de todos os demônios.", 2, 2));
-        TODAS.add(new Hab("ARM_3", ARMEIRO, "Mestre Armeiro", "Armamentos custam 15% menos e +3 de capacidade nas prateleiras.", 3, 3));
+        TODAS.add(new Hab("ARM_1", ARMEIRO, "Aço Maldito", "+15% de pagamento em contratos que pedem Armamentos.", 1, 1));
+        TODAS.add(new Hab("ARM_2", ARMEIRO, "Intimidação", "+8s no relógio de escolha dos contratos.", 2, 2));
+        TODAS.add(new Hab("ARM_3", ARMEIRO, "Mestre Armeiro", "Armamentos custam 10% menos (acumula com a Forja Própria) e +3 de capacidade nas prateleiras.", 3, 3));
 
         TODAS.add(new Hab("RIT_1", RITUALISTA, "Véu de Proteção", "Roubos levam metade do estoque; esconder o estoque do fiscal tem 75% de chance.", 1, 1));
-        TODAS.add(new Hab("RIT_2", RITUALISTA, "Barganha Sombria", "+15% de pagamento em contratos de Ritual e 20% de desconto no Mercador Misterioso.", 2, 2));
+        TODAS.add(new Hab("RIT_2", RITUALISTA, "Barganha Sombria", "+12% de pagamento em contratos de Ritual e 20% de desconto no Mercador Misterioso.", 2, 2));
         TODAS.add(new Hab("RIT_3", RITUALISTA, "Senhor dos Ritos", "+2 de reputação extra em cada contrato entregue.", 3, 3));
 
-        TODAS.add(new Hab("ALQ_1", ALQUIMISTA, "Destilaria", "Produtos de Pacto custam 20% menos.", 1, 1));
+        TODAS.add(new Hab("ALQ_1", ALQUIMISTA, "Destilaria", "Produtos de Pacto custam 15% menos.", 1, 1));
         TODAS.add(new Hab("ALQ_2", ALQUIMISTA, "Transmutação", "Cada contrato entregue rende ouro extra: R$ 15 x etapa atual.", 2, 2));
-        TODAS.add(new Hab("ALQ_3", ALQUIMISTA, "Pacto Lucrativo", "+25% de pagamento em contratos de Pacto e produtos Lendários.", 3, 3));
+        TODAS.add(new Hab("ALQ_3", ALQUIMISTA, "Pacto Lucrativo", "+20% de pagamento em contratos de Pacto e produtos Lendários.", 3, 3));
     }
 
     public static List<Hab> da(String classeId) {
@@ -66,9 +66,9 @@ public class Habilidades {
     }
 
     public static String passiva(String classeId) {
-        if (RITUALISTA.equals(classeId)) return "Aura Sombria: +1 de reputação por contrato entregue e taxas/perdas de eventos 25% menores.";
-        if (ALQUIMISTA.equals(classeId)) return "Poção do Tempo: +10% de pagamento em contratos de Pacto e +15s de paciência dos demônios.";
-        return "Forja Própria: produtos de Armamentos custam 15% menos.";
+        if (RITUALISTA.equals(classeId)) return "Aura Sombria: +1 de reputação por contrato entregue e taxas/perdas de eventos 20% menores.";
+        if (ALQUIMISTA.equals(classeId)) return "Poção do Tempo: +4% de pagamento em todos os contratos, +10% extra nos de Pacto e +8s no relógio de escolha.";
+        return "Forja Própria: produtos de Armamentos custam 10% menos.";
     }
 
     public static String estilo(String classeId) {

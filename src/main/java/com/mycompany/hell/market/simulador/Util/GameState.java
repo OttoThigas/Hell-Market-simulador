@@ -23,20 +23,22 @@ import java.util.Set;
  */
 public class GameState {
     // ---- Regras do jogo (mude aqui para balancear) ----
-    public static final double DINHEIRO_INICIAL = 400.0;
-    public static final double DIVIDA_INICIAL = 900.0;
-    public static final double PARCELA_DIVIDA = 120.0;
+    public static final double DINHEIRO_INICIAL = 350.0;
+    public static final double DIVIDA_INICIAL = 1100.0;
+    public static final double PARCELA_DIVIDA = 140.0;
     public static final int CAPACIDADE_BASE = 10;
     public static final int EMPRESTIMOS_MAX = 2;
-    public static final double EMPRESTIMO_VALOR = 200.0;
-    public static final double EMPRESTIMO_DIVIDA = 280.0;
+    public static final double EMPRESTIMO_VALOR = 150.0;
+    public static final double EMPRESTIMO_DIVIDA = 260.0;
     public static final int REP_MAX = 100;
     public static final Random RNG = new Random();
 
-    private static final double[] ALUGUEL = {0, 35, 55, 80, 110, 140};
-    private static final double[] MULTA = {0, 35, 60, 90, 120, 160};
-    private static final int[] PACIENCIA = {0, 80, 70, 60, 50, 50};
-    private static final double[] EXP_CUSTO = {0, 350, 650, 1000};
+    private static final double[] ALUGUEL = {0, 35, 50, 65, 90, 115};
+    private static final double[] MULTA = {0, 45, 75, 110, 150, 200};
+    /** Segundos para ESCOLHER o contrato (e comprar o que ele pede) em cada etapa. */
+    private static final int[] TEMPO_SELECAO = {0, 80, 70, 60, 55, 110};
+    private static final int TEMPO_EXTRA_CHEFE_MENOR = 25;
+    private static final double[] EXP_CUSTO = {0, 450, 800, 1200};
     private static final int[] EXP_ETAPA = {0, 2, 3, 4};
     public static final int EXP_MAX = 3;
 
@@ -77,6 +79,13 @@ public class GameState {
     private static List<String> recusados = new ArrayList<>();
     private static int proximoIdEspecial;
 
+    // relógio da escolha de contrato (corre na aba Contratos, enquanto o jogador compara e compra)
+    private static int selecaoRestante, selecaoTotal;
+    private static String selecaoChave = "";
+    private static boolean entregaRapida;
+    // fator de variação da recompensa de cada contrato (sorteado uma vez por partida)
+    private static final java.util.Map<Integer, Double> fatorRecompensa = new java.util.HashMap<>();
+
     private static int rodadas, ultimoEventoRodada, streak, maxStreak, atrasos, dispensas, eventosVividos, emprestimos;
     private static int unidadesCompradas, lendariosComprados;
     private static double totalGanho, maxDinheiro;
@@ -108,6 +117,7 @@ public class GameState {
         missoesResgatadas.clear(); conquistas.clear(); cenas.clear(); avisos.clear();
         especiais.clear(); especiaisValidade.clear(); recusados = new ArrayList<>();
         proximoIdEspecial = -1;
+        selecaoRestante = 0; selecaoTotal = 0; selecaoChave = ""; entregaRapida = false; fatorRecompensa.clear();
         rodadas = 0; ultimoEventoRodada = 0; streak = 0; maxStreak = 0; atrasos = 0; dispensas = 0;
         eventosVividos = 0; emprestimos = 0; unidadesCompradas = 0; lendariosComprados = 0;
         totalGanho = 0; maxDinheiro = dinheiro; ultimoEvento = "";
@@ -196,21 +206,76 @@ public class GameState {
     public static double getAluguel() { return ALUGUEL[etapa] + expansao * 10; }
     public static double getMulta() { return MULTA[etapa]; }
 
-    public static int getPaciencia(contrato ct) {
-        int base = PACIENCIA[etapa];
-        if (ct != null && ct.isChefe()) base = 120;
-        else if (ct != null && ct.isChefeMenor()) base += 30;
-        return base + pacienciaExtra + pacienciaDeHabilidades() + pacienciaDeFuncionarios();
+    /** Segundos que o jogador tem para escolher o contrato e comprar o que ele pede. */
+    public static int getTempoSelecao(boolean chefeFinal, boolean chefeMenor) {
+        int base = TEMPO_SELECAO[etapa];
+        if (chefeFinal) base = TEMPO_SELECAO[5];
+        else if (chefeMenor) base += TEMPO_EXTRA_CHEFE_MENOR;
+        return Math.max(30, base + pacienciaExtra + pacienciaDeHabilidades() + pacienciaDeFuncionarios());
+    }
+
+    /**
+     * Liga o relógio de uma nova oferta de contratos (chave diferente) ou só confere o tempo total.
+     * Voltar para a tela não reinicia o relógio. Retorna true se começou uma contagem nova.
+     */
+    public static boolean sincronizarSelecao(String chave, int tempo) {
+        if (!chave.equals(selecaoChave)) {
+            selecaoChave = chave;
+            selecaoTotal = tempo;
+            selecaoRestante = tempo;
+            return true;
+        }
+        if (tempo > selecaoTotal) { // comprou upgrade/habilidade de paciência durante a escolha
+            selecaoRestante += tempo - selecaoTotal;
+            selecaoTotal = tempo;
+        }
+        return false;
+    }
+
+    public static int tickSelecao() { if (selecaoRestante > 0) selecaoRestante--; return selecaoRestante; }
+    public static int getSelecaoRestante() { return selecaoRestante; }
+    public static int getSelecaoTotal() { return selecaoTotal; }
+
+    /** Chamado ao aceitar um contrato: entregar com pelo menos metade do tempo sobrando conta como "rápido". */
+    public static void marcarAceite() { entregaRapida = selecaoRestante >= selecaoTotal / 2; }
+    public static boolean isEntregaRapida() { return entregaRapida; }
+
+    /** O tempo acabou sem o jogador aceitar nada: multa, reputação e a oferta recomeça. */
+    public static double registrarFalhaSelecao() {
+        double multa = getMulta();
+        mudarDinheiro(-multa);
+        mudarReputacao(-6);
+        streak = 0;
+        atrasos++;
+        selecaoChave = ""; // a mesma oferta volta com o relógio cheio
+        fecharRodada();
+        return multa;
+    }
+
+    /**
+     * Recompensa do contrato com variação: cada contrato sorteia um fator uma vez por partida
+     * (sempre em torno do valor da etapa, então respeita o nível). Chefe final não varia.
+     */
+    public static double recompensaVariada(int id, double base, boolean chefeFinal, boolean chefeMenor) {
+        if (chefeFinal || id <= 0) return base;
+        double lo = chefeMenor ? 0.94 : 0.88;
+        double hi = chefeMenor ? 1.08 : 1.12;
+        Double f = fatorRecompensa.get(id);
+        if (f == null) {
+            f = lo + RNG.nextDouble() * (hi - lo);
+            fatorRecompensa.put(id, f);
+        }
+        return Math.round(base * f / 5.0) * 5.0;
     }
 
     private static int pacienciaDeHabilidades() {
         int s = 0;
-        if (classeId.equals(Habilidades.ALQUIMISTA)) s += 15;
-        if (tem("ARM_2")) s += 15;
+        if (classeId.equals(Habilidades.ALQUIMISTA)) s += 8;
+        if (tem("ARM_2")) s += 8;
         return s;
     }
 
-    private static int pacienciaDeFuncionarios() { return funcionarios.contains(Funcionarios.IMP) ? 12 : 0; }
+    private static int pacienciaDeFuncionarios() { return funcionarios.contains(Funcionarios.IMP) ? 6 : 0; }
 
     public static int getCapacidade() {
         int c = CAPACIDADE_BASE + capacidadeExtra + expansao * 4;
@@ -267,39 +332,40 @@ public class GameState {
     /** Fração de desconto (0..1) na compra de produtos da categoria. */
     public static double descontoCategoria(String cat) {
         double d = 0;
-        if (eClasse(Habilidades.ARMEIRO) && "Armamentos".equals(cat)) d += 0.15;
-        if (tem("ARM_3") && "Armamentos".equals(cat)) d += 0.15;
-        if (tem("ALQ_1") && "Pacto".equals(cat)) d += 0.20;
+        if (eClasse(Habilidades.ARMEIRO) && "Armamentos".equals(cat)) d += 0.10;
+        if (tem("ARM_3") && "Armamentos".equals(cat)) d += 0.10;
+        if (tem("ALQ_1") && "Pacto".equals(cat)) d += 0.15;
         return d;
     }
 
     /** Fator que reduz taxas/perdas de eventos ruins (1.0 = sem redução). */
     public static double getFatorPerdaEvento() {
         double f = 1.0;
-        if (eClasse(Habilidades.RITUALISTA)) f *= 0.75;
-        if (funcionarios.contains(Funcionarios.CERBERO)) f *= 0.70;
+        if (eClasse(Habilidades.RITUALISTA)) f *= 0.80;
+        if (funcionarios.contains(Funcionarios.CERBERO)) f *= 0.75;
         return f;
     }
 
     private static int bonusPagamentoClasse(contrato ct) {
         int p = 0;
-        if (tem("ARM_1") && ct.temCategoria("Armamentos")) p += 20;
-        if (tem("RIT_2") && ct.temCategoria("Ritual")) p += 15;
+        if (tem("ARM_1") && ct.temCategoria("Armamentos")) p += 15;
+        if (tem("RIT_2") && ct.temCategoria("Ritual")) p += 12;
+        if (eClasse(Habilidades.ALQUIMISTA)) p += 4;
         if (eClasse(Habilidades.ALQUIMISTA) && ct.temCategoria("Pacto")) p += 10;
-        if (tem("ALQ_3") && (ct.temCategoria("Pacto") || ct.temCategoria("Lendário"))) p += 25;
+        if (tem("ALQ_3") && (ct.temCategoria("Pacto") || ct.temCategoria("Lendário"))) p += 20;
         return p;
     }
 
-    private static int bonusLucroFuncionarios() { return funcionarios.contains(Funcionarios.SUCUBA) ? 8 : 0; }
+    private static int bonusLucroFuncionarios() { return funcionarios.contains(Funcionarios.SUCUBA) ? 6 : 0; }
 
     public static double bonusFixoEntrega() { return tem("ALQ_2") ? 15.0 * etapa : 0; }
 
     /** Pagamento final do contrato com todos os bônus e penalidades (arredondado). */
     public static double calcularPagamento(contrato ct) {
-        double pct = 100 + bonusLucro + bonusPagamentoClasse(ct) + bonusLucroFuncionarios() + expansao * 5;
+        double pct = 100 + bonusLucro + bonusPagamentoClasse(ct) + bonusLucroFuncionarios() + expansao * 4;
         if (promoRestante > 0) pct += promoPct;
         if (festivalRestante > 0 && !festivalCat.isEmpty() && ct.temCategoria(festivalCat)) pct += festivalPct;
-        if (concorrenteRestante > 0) pct -= 15;
+        if (concorrenteRestante > 0) pct -= 20;
         if (compromissoRestante > 0) pct -= compromissoPct;
         pct = Math.max(30, pct);
         return Math.round(ct.getRecompensa() * pct / 100.0);
@@ -399,11 +465,11 @@ public class GameState {
 
         int rep;
         if (ct.isChefe()) rep = 0;
-        else if (ct.isChefeMenor()) rep = 10;
-        else if (ct.isEspecial()) rep = 6;
-        else if ("Difícil".equalsIgnoreCase(ct.getDificuldade())) rep = 6;
-        else rep = 4;
-        if (rapido) rep += 2;
+        else if (ct.isChefeMenor()) rep = 8;
+        else if (ct.isEspecial()) rep = 5;
+        else if ("Difícil".equalsIgnoreCase(ct.getDificuldade())) rep = 5;
+        else rep = 3;
+        if (rapido) rep += 1;
         if (eClasse(Habilidades.RITUALISTA)) rep += 1;
         if (tem("RIT_3")) rep += 2;
         mudarReputacao(rep);
@@ -421,7 +487,7 @@ public class GameState {
     public static double registrarFalha(contrato ct, boolean porPaciencia) {
         double multa = getMulta();
         mudarDinheiro(-multa);
-        mudarReputacao(porPaciencia ? -5 : -8);
+        mudarReputacao(porPaciencia ? -6 : -10);
         streak = 0;
         if (porPaciencia) atrasos++; else dispensas++;
         if (ct != null && ct.isEspecial()) removerEspecial(ct);
@@ -484,11 +550,11 @@ public class GameState {
         eventosVividos++;
     }
 
-    /** Eventos aleatórios: não nas duas primeiras rodadas, no mínimo 2 rodadas de intervalo, 50% de chance. */
+    /** Eventos aleatórios: não nas duas primeiras rodadas, no mínimo 2 rodadas de intervalo, 60% de chance. */
     public static boolean podeEventoAleatorio() {
         if (etapa >= 5) return false;
         if (rodadas < 2 || rodadas - ultimoEventoRodada < 2) return false;
-        return RNG.nextDouble() < 0.5;
+        return RNG.nextDouble() < 0.6;
     }
 
     public static void setFlag(String f) { flags.add(f); }
@@ -527,7 +593,7 @@ public class GameState {
         if (festivalRestante > 0) l.add("Festival do Pecado: " + festivalCat + " +" + festivalPct + "% (" + festivalRestante + ")");
         if (precoRestante > 0) l.add("Greve: preços x" + String.format("%.2f", precoMult) + " (" + precoRestante + ")");
         if (promoRestante > 0) l.add("Promoção Infernal +" + promoPct + "% (" + promoRestante + ")");
-        if (concorrenteRestante > 0) l.add("Concorrente: -15% (" + concorrenteRestante + ")");
+        if (concorrenteRestante > 0) l.add("Concorrente: -20% (" + concorrenteRestante + ")");
         if (compromissoRestante > 0) l.add("Dívida com o Misterioso: -" + compromissoPct + "% (" + compromissoRestante + ")");
         return l;
     }

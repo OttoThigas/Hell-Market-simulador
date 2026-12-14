@@ -40,9 +40,9 @@ public class Fornecedores {
     static {
         TODOS.add(new Fornecedor("Mercado das Almas", "Preço cheio. Vende armas, rituais e pactos.", 1.00,
                 new String[]{"Armamentos", "Ritual", "Pacto"}, 0, 0));
-        TODOS.add(new Fornecedor("Feira do Pecado", "12% mais barato em armas e rituais.", 0.88,
+        TODOS.add(new Fornecedor("Feira do Pecado", "8% mais barato em armas e rituais.", 0.92,
                 new String[]{"Armamentos", "Ritual"}, 20, 99));
-        TODOS.add(new Fornecedor("Alquimia de Lilith", "10% mais barato em produtos de Pacto.", 0.90,
+        TODOS.add(new Fornecedor("Alquimia de Lilith", "7% mais barato em produtos de Pacto.", 0.93,
                 new String[]{"Pacto"}, 40, 99));
         TODOS.add(new Fornecedor("Contrabandista de Mammon", "Único que vende produtos Lendários.", 1.00,
                 new String[]{"Lendário"}, 30, 3));

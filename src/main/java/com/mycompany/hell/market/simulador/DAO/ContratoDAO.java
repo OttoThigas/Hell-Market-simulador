@@ -2,6 +2,7 @@ package com.mycompany.hell.market.simulador.DAO;
 import com.mycompany.hell.market.simulador.Model.ItemContrato;
 import com.mycompany.hell.market.simulador.Model.contrato;
 import com.mycompany.hell.market.simulador.Util.Conexao;
+import com.mycompany.hell.market.simulador.Util.GameState;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -34,8 +35,19 @@ public class ContratoDAO {
                     int id=r.getInt("id");
                     List<ItemContrato> its=itens.get(id);
                     if(its==null) its=new ArrayList<>();
-                    lista.add(new contrato(id,r.getString("demonio"),r.getString("descricao"),r.getDouble("recompensa"),
-                        r.getString("dificuldade"),r.getBoolean("concluido"),r.getDouble("bonus_recompensa"),r.getInt("grupo"),its));
+                    String dem=r.getString("demonio"), dif=r.getString("dificuldade");
+                    String dl=dem==null?"":dem.toLowerCase();
+                    boolean chefeFinal=dl.contains("lucifer")||dl.contains("lúcifer");
+                    boolean chefeMenor=dif!=null&&dif.toLowerCase().startsWith("chefe menor");
+                    // recompensa varia por partida, sempre em torno do valor do nível, e nunca abaixo de 8% sobre o custo base
+                    double rec=GameState.recompensaVariada(id,r.getDouble("recompensa"),chefeFinal,chefeMenor);
+                    if(!chefeFinal){
+                        double custoBase=0;
+                        for(ItemContrato it:its) custoBase+=it.getPreco()*it.getQuantidade();
+                        rec=Math.max(rec,Math.ceil(custoBase*1.08/5.0)*5.0);
+                    }
+                    lista.add(new contrato(id,dem,r.getString("descricao"),rec,
+                        dif,r.getBoolean("concluido"),r.getDouble("bonus_recompensa"),r.getInt("grupo"),its));
                 }
             }
         }

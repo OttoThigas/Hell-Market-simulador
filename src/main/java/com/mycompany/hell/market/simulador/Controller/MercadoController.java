@@ -27,6 +27,8 @@ import com.mycompany.hell.market.simulador.Util.Ui;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import javafx.animation.KeyFrame;
+import javafx.animation.Timeline;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
@@ -41,6 +43,7 @@ import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
+import javafx.util.Duration;
 
 /** Tela principal do jogo: contratos, loja, estoque, upgrades, habilidades, equipe, missões e prestígio. */
 public class MercadoController {
@@ -58,6 +61,12 @@ public class MercadoController {
     private String[] falaFixa = null;
     private final List<String> avisosFixos = new ArrayList<>();
     private String msgAcao = "";
+
+    // relógio da escolha de contrato: corre enquanto o jogador compara os pedidos e compra os produtos
+    private Timeline relogio;
+    private boolean tempoAtivo = false;
+    private Label lblTempo;
+    private ProgressBar barTempo;
 
     private static final String[] CATEGORIAS = {"Armamentos", "Ritual", "Pacto", "Lendário"};
 
@@ -97,6 +106,7 @@ public class MercadoController {
     }
 
     private void ir(String tela) {
+        pararRelogio();
         try { App.setRoot(tela); } catch (Exception e) { e.printStackTrace(); }
     }
 
@@ -115,6 +125,50 @@ public class MercadoController {
         avisosFixos.addAll(GameState.consumirAvisos());
         Dialogo.cenas(GameState.consumirCenas());
         atualizar();
+        iniciarRelogio(); // o tempo só começa a correr depois dos diálogos
+    }
+
+    // ---------------------------------------------------------------- relógio de escolha
+    private void iniciarRelogio() {
+        pararRelogio();
+        if (!GameState.isAtivo() || !tempoAtivo) return;
+        relogio = new Timeline(new KeyFrame(Duration.seconds(1), e -> tick()));
+        relogio.setCycleCount(Timeline.INDEFINITE);
+        relogio.play();
+    }
+
+    private void pararRelogio() {
+        if (relogio != null) { relogio.stop(); relogio = null; }
+    }
+
+    private void tick() {
+        if (!GameState.isAtivo() || !tempoAtivo) return;
+        int restante = GameState.tickSelecao();
+        atualizarRelogioUi();
+        if (restante <= 0) esgotouTempo();
+    }
+
+    private void atualizarRelogioUi() {
+        if (lblTempo == null || barTempo == null) return;
+        int r = GameState.getSelecaoRestante(), t = Math.max(1, GameState.getSelecaoTotal());
+        lblTempo.setText(String.format("TEMPO PARA ESCOLHER: %d:%02d", r / 60, r % 60));
+        barTempo.setProgress(r / (double) t);
+        lblTempo.getStyleClass().remove("alerta");
+        if (r <= Math.max(10, t / 4)) lblTempo.getStyleClass().add("alerta");
+    }
+
+    /** Acabou o tempo sem aceitar nenhum contrato: multa, reputação e a oferta recomeça. */
+    private void esgotouTempo() {
+        pararRelogio();
+        String demonio = visiveis.isEmpty() ? null : visiveis.get(0).getDemonio();
+        double multa = GameState.registrarFalhaSelecao();
+        GameState.setMensagem(String.format(
+                "O tempo acabou! Você demorou demais e os demônios foram embora. Multa de R$ %.0f e -6 de reputação. Eles voltaram, e o relógio recomeçou.", multa));
+        if (demonio != null) {
+            String f = Personagens.fala(demonio, Personagens.Situacao.PEDIDO_ATRASADO);
+            if (f != null) GameState.setFala(demonio, f);
+        }
+        ir("mercado");
     }
 
     private void atualizar() {
@@ -160,6 +214,17 @@ public class MercadoController {
                 Ui.label("Pontos de habilidade: " + GameState.getPontosHabilidade(), "saldo"));
         cabecalho.getChildren().add(stats);
 
+        // relógio da escolha de contrato
+        lblTempo = null;
+        barTempo = null;
+        if (tempoAtivo) {
+            lblTempo = Ui.label("", "saldo");
+            barTempo = Ui.barra(1.0, "barra-divida");
+            barTempo.setPrefWidth(320);
+            cabecalho.getChildren().add(Ui.caixaH(12, lblTempo, barTempo));
+            atualizarRelogioUi();
+        }
+
         // reputação e dívida
         ProgressBar rep = Ui.barra(GameState.getReputacao() / (double) GameState.REP_MAX, "barra-rep");
         rep.setPrefWidth(200);
@@ -198,6 +263,7 @@ public class MercadoController {
             if (c.isChefe()) chefes.add(c); else normais.add(c);
         }
         boolean forcado = !chefes.isEmpty() && normais.isEmpty();
+        boolean menorChefe = false;
         String info;
         if (forcado) {
             visiveis = chefes;
@@ -211,10 +277,22 @@ public class MercadoController {
             for (contrato c : normais) if (c.getGrupo() == menor) visiveis.add(c);
             if (!normais.isEmpty()) GameState.atualizarEtapa(GameState.etapaDoGrupo(menor));
             boolean chefeMenor = visiveis.size() == 1 && visiveis.get(0).isChefeMenor();
+            menorChefe = chefeMenor;
             info = chefeMenor
                     ? "CHEFE INTERMEDIÁRIO: este contrato fecha a etapa. Pedido grande, prazo mais curto e muita reputação em jogo."
                     : "Escolha UM contrato. Eles pedem o mesmo, mas a recompensa muda. Os outros do nível somem.";
+            info += "\nCORRA: veja o que cada um quer, compre na Loja o que faltar e aceite antes do relógio zerar. "
+                    + "Só dá para aceitar com TODOS os produtos já no estoque. Se o tempo acabar, os demônios vão embora: multa e -6 de reputação.";
             if (!chefes.isEmpty()) info += "\nLúcifer vai pedir: " + chefes.get(0).resumoItens() + ". Guarde dinheiro para isso!";
+        }
+
+        // liga o relógio desta oferta (voltar para a tela não reinicia a contagem)
+        tempoAtivo = !visiveis.isEmpty();
+        if (tempoAtivo) {
+            StringBuilder chave = new StringBuilder("e" + GameState.getEtapa());
+            for (contrato c : visiveis) chave.append('-').append(c.getId());
+            GameState.sincronizarSelecao(chave.toString(), GameState.getTempoSelecao(forcado, menorChefe));
+            if (forcado) info += "\nVocê tem pouco tempo para juntar tudo: compre agora!";
         }
 
         boxContratos.getChildren().clear();
@@ -253,21 +331,33 @@ public class MercadoController {
 
         String premio = String.format("Paga R$ %.0f", GameState.calcularPagamento(c));
         if (c.getBonusRecompensa() > 0) premio += "  +  " + (int) c.getBonusRecompensa() + "% de lucro permanente";
-        premio += String.format("   |   paciência: %ds", GameState.getPaciencia(c));
         if (c.isEspecial()) premio += "   |   válido por mais " + GameState.validadeEspecial(c) + " contratos";
         info.getChildren().add(Ui.label(premio, "saldo"));
 
         double falta = Loja.custoFalta(c, mapa);
-        info.getChildren().add(Ui.label(falta <= 0 ? "PRONTO PARA ENTREGAR" : String.format("faltam R$ %.0f em produtos", falta),
-                falta <= 0 ? "item-ok" : "item-falta"));
+        boolean pronto = temTudo(c, mapa);
+        info.getChildren().add(Ui.label(pronto ? "PRONTO PARA ENTREGAR" : String.format("faltam R$ %.0f em produtos", falta),
+                pronto ? "item-ok" : "item-falta"));
         HBox.setHgrow(info, Priority.ALWAYS);
 
-        Button aceitar = Ui.botao(c.isChefe() ? "Enfrentar Lúcifer" : "Aceitar contrato", () -> aceitar(c));
+        Button aceitar = Ui.botao(!pronto ? "Faltam produtos" : (c.isChefe() ? "Enfrentar Lúcifer" : "Aceitar contrato"), () -> aceitar(c));
+        aceitar.setDisable(!pronto); // não dá mais para comprar na hora do atendimento
         card.getChildren().addAll(Retratos.criar(c.getDemonio(), 104, 104), info, aceitar);
         return card;
     }
 
+    /** Todos os produtos do contrato já estão no estoque? */
+    private boolean temTudo(contrato c, Map<Integer, Produto> mapa) {
+        for (ItemContrato it : c.getItens()) {
+            Produto p = mapa.get(it.getProdutoId());
+            if (p == null || p.getQuantidade() < it.getQuantidade()) return false;
+        }
+        return true;
+    }
+
     private void aceitar(contrato c) {
+        pararRelogio();
+        GameState.marcarAceite();
         GameState.setContratoAtual(c);
         List<String> recusados = new ArrayList<>();
         if (!c.isEspecial()) {
@@ -280,7 +370,7 @@ public class MercadoController {
     // ---------------------------------------------------------------- loja
     private void montarLoja() {
         boxLoja.getChildren().clear();
-        boxLoja.getChildren().add(Ui.texto("A compra é automática no fornecedor liberado mais barato. Fornecedores e produtos novos se abrem com reputação ou etapa.", "aviso"));
+        boxLoja.getChildren().add(Ui.texto("A compra é automática no fornecedor liberado mais barato. Fornecedores e produtos novos se abrem com reputação ou etapa. O relógio de escolha NÃO para enquanto você compra: só dá para aceitar um contrato com todos os produtos já no estoque.", "aviso"));
 
         VBox forn = Ui.cartao();
         forn.getChildren().add(Ui.label("Fornecedores", "subtitulo"));

@@ -37,16 +37,16 @@ public class Missoes {
     private static final List<Missao> TODAS = new ArrayList<>();
 
     static {
-        TODAS.add(new Missao("M1", "Primeiros Passos", "Entregue 2 contratos.", 2, 1, 60, 3, 0, () -> GameState.getEntregas()));
-        TODAS.add(new Missao("M2", "Estoquista", "Compre 20 unidades de produtos.", 20, 1, 50, 0, 0, () -> GameState.getUnidadesCompradas()));
-        TODAS.add(new Missao("M3", "Pontual", "Entregue 3 contratos seguidos sem falhar.", 3, 1, 0, 6, 0, () -> GameState.getMaxStreak()));
-        TODAS.add(new Missao("M4", "Pagador de Belzebu", "Pague R$ 300 da sua dívida.", 300, 1, 0, 4, 1, () -> (int) GameState.getDividaPaga()));
-        TODAS.add(new Missao("M5", "Time Infernal", "Tenha 2 funcionários contratados.", 2, 2, 80, 0, 0, () -> GameState.getFuncionarios().size()));
-        TODAS.add(new Missao("M6", "Mercado em Expansão", "Expanda o mercado 1 vez.", 1, 2, 0, 5, 0, () -> GameState.getExpansao()));
-        TODAS.add(new Missao("M7", "Sobrevivente", "Enfrente 3 eventos infernais.", 3, 2, 80, 0, 0, () -> GameState.getEventosVividos()));
-        TODAS.add(new Missao("M8", "Respeitado", "Alcance 40 de reputação.", 40, 3, 150, 0, 1, () -> GameState.getReputacao()));
-        TODAS.add(new Missao("M9", "Colecionador", "Compre 2 produtos Lendários.", 2, 3, 120, 3, 0, () -> GameState.getLendariosComprados()));
-        TODAS.add(new Missao("M10", "Quitando o Inferno", "Quite toda a dívida do contrato.", 1, 3, 120, 8, 0, () -> GameState.getDivida() <= 0 ? 1 : 0));
+        TODAS.add(new Missao("M1", "Primeiros Passos", "Entregue 2 contratos.", 2, 1, 40, 2, 0, () -> GameState.getEntregas()));
+        TODAS.add(new Missao("M2", "Estoquista", "Compre 20 unidades de produtos.", 20, 1, 35, 0, 0, () -> GameState.getUnidadesCompradas()));
+        TODAS.add(new Missao("M3", "Pontual", "Entregue 3 contratos seguidos sem falhar.", 3, 1, 0, 4, 0, () -> GameState.getMaxStreak()));
+        TODAS.add(new Missao("M4", "Pagador de Belzebu", "Pague R$ 300 da sua dívida.", 300, 1, 0, 3, 1, () -> (int) GameState.getDividaPaga()));
+        TODAS.add(new Missao("M5", "Time Infernal", "Tenha 2 funcionários contratados.", 2, 2, 60, 0, 0, () -> GameState.getFuncionarios().size()));
+        TODAS.add(new Missao("M6", "Mercado em Expansão", "Expanda o mercado 1 vez.", 1, 2, 0, 4, 0, () -> GameState.getExpansao()));
+        TODAS.add(new Missao("M7", "Sobrevivente", "Enfrente 3 eventos infernais.", 3, 2, 60, 0, 0, () -> GameState.getEventosVividos()));
+        TODAS.add(new Missao("M8", "Respeitado", "Alcance 40 de reputação.", 40, 3, 100, 0, 1, () -> GameState.getReputacao()));
+        TODAS.add(new Missao("M9", "Colecionador", "Compre 2 produtos Lendários.", 2, 3, 90, 2, 0, () -> GameState.getLendariosComprados()));
+        TODAS.add(new Missao("M10", "Quitando o Inferno", "Quite toda a dívida do contrato.", 1, 3, 90, 6, 0, () -> GameState.getDivida() <= 0 ? 1 : 0));
     }
 
     public static List<Missao> todas() { return TODAS; }

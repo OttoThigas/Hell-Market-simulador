@@ -92,7 +92,7 @@ public class Eventos {
             itens.add(new ItemContrato(p.getId(), p.getNome(), q, p.getPreco(), p.getCategoria()));
             custo += q * p.getPreco();
         }
-        final double recompensa = Math.round(custo * 1.8 + 40 * GameState.getEtapa());
+        final double recompensa = Math.round(custo * 1.35 + 25 * GameState.getEtapa());
         final contrato c = new contrato(GameState.novoIdEspecial(), "Lilith", "Encomenda sussurrada", recompensa,
                 "Especial", false, 0, 0, itens);
         String intro = primeira
@@ -131,9 +131,9 @@ public class Eventos {
             .replace("{jogador}", GameState.getNome()));
         e.opcao("Aceitar a sociedade com Mammon", () -> !GameState.flag("denunciouMammon"), () -> {
             GameState.setFlag("aliancaMammon");
-            GameState.mudarDinheiro(100);
+            GameState.mudarDinheiro(60);
             GameState.mudarReputacao(2);
-            return "Mammon joga uma bolsa de moedas no balcão. (Aliança com Mammon, +R$ 100, +2 reputação)";
+            return "Mammon joga uma bolsa de moedas no balcão. (Aliança com Mammon, +R$ 60, +2 reputação)";
         });
         e.opcao("Recusar polidamente", () -> "Mammon ri. \"Os tolos recusam. Os espertos pensam. Volte quando pensar.\"");
         e.opcao("Denunciar a Lúcifer", () -> {
@@ -172,7 +172,7 @@ public class Eventos {
     }
 
     private static EventoJogo inspecao() {
-        final double taxa = perda(Math.max(30, Math.min(GameState.getDinheiro() * 0.10, 40.0 * GameState.getEtapa())));
+        final double taxa = perda(Math.max(40, Math.min(GameState.getDinheiro() * 0.12, 50.0 * GameState.getEtapa())));
         final double multa = Math.round(taxa * 1.5);
         final double chance = GameState.tem("RIT_1") ? 0.75 : 0.50;
         EventoJogo e = new EventoJogo("inspecao", "Inspeção Infernal", "Azazel",
@@ -199,8 +199,8 @@ public class Eventos {
         EventoJogo e = new EventoJogo("roubo", "Roubo de Estoque", "Belzebu",
             "Durante a madrugada, ladrões invadiram o depósito. Belzebu aparece depois, curioso: \"Que azar... ou será que não?\"");
         e.opcao("Aceitar a perda", () -> aplicarRoubo(false));
-        e.opcao("Contratar um caçador de ladrões (R$ 70) e recuperar metade", () -> tem(70), () -> {
-            GameState.mudarDinheiro(-70);
+        e.opcao("Contratar um caçador de ladrões (R$ 90) e recuperar metade", () -> tem(90), () -> {
+            GameState.mudarDinheiro(-90);
             return aplicarRoubo(true);
         });
         return e;
@@ -234,15 +234,15 @@ public class Eventos {
         final String cat = cats[GameState.RNG.nextInt(cats.length)];
         EventoJogo e = new EventoJogo("festival", "Festival do Pecado", "Mamon",
             "O Festival do Pecado começou! Os demônios estão enlouquecidos por produtos de " + cat + ". Mamon esfrega as mãos: \"Hora de lucrar!\"");
-        e.opcao("Aproveitar a alta (+25% nos contratos de " + cat + " por 3 contratos)", () -> {
-            GameState.ativarFestival(cat, 25, 3);
-            return "Contratos com " + cat + " pagam +25% pelos próximos 3 contratos.";
+        e.opcao("Aproveitar a alta (+20% nos contratos de " + cat + " por 3 contratos)", () -> {
+            GameState.ativarFestival(cat, 20, 3);
+            return "Contratos com " + cat + " pagam +20% pelos próximos 3 contratos.";
         });
-        e.opcao("Patrocinar o festival (R$ 80): +40% e +3 reputação", () -> tem(80), () -> {
-            GameState.mudarDinheiro(-80);
+        e.opcao("Patrocinar o festival (R$ 100): +35% e +3 reputação", () -> tem(100), () -> {
+            GameState.mudarDinheiro(-100);
             GameState.mudarReputacao(3);
-            GameState.ativarFestival(cat, 40, 3);
-            return "Seu nome está em todos os cartazes! Contratos com " + cat + " pagam +40% por 3 contratos. (+3 reputação)";
+            GameState.ativarFestival(cat, 35, 3);
+            return "Seu nome está em todos os cartazes! Contratos com " + cat + " pagam +35% por 3 contratos. (+3 reputação)";
         });
         return e;
     }
@@ -250,21 +250,21 @@ public class Eventos {
     private static EventoJogo promocao() {
         EventoJogo e = new EventoJogo("promocao", "Promoção Infernal", "Mamon",
             "Uma promoção infernal movimenta o mercado: os clientes estão dispostos a oferecer recompensas maiores!");
-        e.opcao("Aproveitar (+20% de pagamento por 2 contratos)", () -> {
-            GameState.ativarPromocao(20, 2);
-            return "Todos os contratos pagam +20% pelos próximos 2 contratos.";
+        e.opcao("Aproveitar (+15% de pagamento por 2 contratos)", () -> {
+            GameState.ativarPromocao(15, 2);
+            return "Todos os contratos pagam +15% pelos próximos 2 contratos.";
         });
-        e.opcao("Divulgar a promoção (R$ 50): +35% e +2 reputação", () -> tem(50), () -> {
-            GameState.mudarDinheiro(-50);
+        e.opcao("Divulgar a promoção (R$ 70): +30% e +2 reputação", () -> tem(70), () -> {
+            GameState.mudarDinheiro(-70);
             GameState.mudarReputacao(2);
-            GameState.ativarPromocao(35, 2);
-            return "Cartazes em chamas por toda parte! +35% por 2 contratos. (+2 reputação)";
+            GameState.ativarPromocao(30, 2);
+            return "Cartazes em chamas por toda parte! +30% por 2 contratos. (+2 reputação)";
         });
         return e;
     }
 
     private static EventoJogo gorjeta() {
-        final double v = 40.0 * GameState.getEtapa();
+        final double v = 30.0 * GameState.getEtapa();
         EventoJogo e = new EventoJogo("gorjeta", "Gorjeta da Corte", "Lilith",
             "Um cortesão satisfeito deixa uma bolsa sobre o balcão: " + r(v) + " de gorjeta, sem explicar por quê.");
         e.opcao("Guardar a gorjeta", () -> {
@@ -281,8 +281,8 @@ public class Eventos {
     private static EventoJogo rumor() {
         EventoJogo e = new EventoJogo("rumor", "Rumores do Inferno", "Belzebu",
             "Corre um rumor pelo Inferno: dizem que o seu mercado serve mercadoria de segunda. Belzebu sorri: \"Rumores... tão baratos de começar, tão caros de parar.\"");
-        e.opcao("Pagar por boatos favoráveis (R$ 40, +4 reputação)", () -> tem(40), () -> {
-            GameState.mudarDinheiro(-40);
+        e.opcao("Pagar por boatos favoráveis (R$ 55, +4 reputação)", () -> tem(55), () -> {
+            GameState.mudarDinheiro(-55);
             GameState.mudarReputacao(4);
             return "Os novos boatos são bem mais simpáticos. (+4 reputação)";
         });
@@ -299,18 +299,18 @@ public class Eventos {
     private static EventoJogo greve() {
         EventoJogo e = new EventoJogo("greve", "Greve dos Fornecedores", "Mamon",
             "Os fornecedores cruzaram os braços e os preços dispararam. Mamon, claro, vende caro: \"Posso intermediar... por uma comissão.\"");
-        e.opcao("Aceitar os preços altos (+35% por 2 contratos)", () -> {
-            GameState.ativarGreve(1.35, 2);
-            return "Os produtos custam 35% mais nos próximos 2 contratos. Planeje as compras!";
+        e.opcao("Aceitar os preços altos (+45% por 2 contratos)", () -> {
+            GameState.ativarGreve(1.45, 2);
+            return "Os produtos custam 45% mais nos próximos 2 contratos. Planeje as compras!";
         });
-        e.opcao("Pagar propina aos fornecedores (R$ 70)", () -> tem(70), () -> {
-            GameState.mudarDinheiro(-70);
+        e.opcao("Pagar propina aos fornecedores (R$ 90)", () -> tem(90), () -> {
+            GameState.mudarDinheiro(-90);
             return "Os fornecedores esquecem a greve por um momento. Preços normais.";
         });
-        e.opcao("Negociar com Mamon (+15% por 2 contratos, -2 reputação)", () -> {
-            GameState.ativarGreve(1.15, 2);
+        e.opcao("Negociar com Mamon (+20% por 2 contratos, -2 reputação)", () -> {
+            GameState.ativarGreve(1.20, 2);
             GameState.mudarReputacao(-2);
-            return "Mamon fecha um acordo parcial: preços 15% mais altos por 2 contratos. (-2 reputação)";
+            return "Mamon fecha um acordo parcial: preços 20% mais altos por 2 contratos. (-2 reputação)";
         });
         return e;
     }
@@ -318,12 +318,12 @@ public class Eventos {
     private static EventoJogo concorrente() {
         EventoJogo e = new EventoJogo("concorrente", "Um Concorrente Surge", "Belzebu",
             "Um novo mercado, o Bazar do Pecado, abre bem ao lado do seu e começa a disputar clientes. Belzebu observa a briga como quem assiste a teatro.");
-        e.opcao("Ignorar (-15% de pagamento por 3 contratos)", () -> {
+        e.opcao("Ignorar (-20% de pagamento por 3 contratos)", () -> {
             GameState.ativarConcorrente(3);
-            return "O concorrente leva parte dos clientes. Contratos pagam -15% por 3 contratos.";
+            return "O concorrente leva parte dos clientes. Contratos pagam -20% por 3 contratos.";
         });
-        e.opcao("Campanha agressiva (R$ 100): expulsa o concorrente, +3 reputação", () -> tem(100), () -> {
-            GameState.mudarDinheiro(-100);
+        e.opcao("Campanha agressiva (R$ 130): expulsa o concorrente, +3 reputação", () -> tem(130), () -> {
+            GameState.mudarDinheiro(-130);
             GameState.mudarReputacao(3);
             return "O Bazar fecha em uma semana. Seu mercado volta a ser o único. (+3 reputação)";
         });
